@@ -17,10 +17,10 @@ xla_workspace3()
 # Details: https://github.com/google-ml-infra/rules_ml_toolchain
 tf_http_archive(
     name = "rules_ml_toolchain",
-    sha256 = "1c2c530a054e9e8b3c811ec21ed8a687fc865bec3abbc8ff65beb829b1d67ae4",
-    strip_prefix = "rules_ml_toolchain-6734d2a174bf29e731d3f473743d1cc1a86100c3",
+    sha256 = "4ceb5480f27f4b11498368ab2f6bcf16efdb3af750c8f6ef17bd1d8bd28cd244",
+    strip_prefix = "rules_ml_toolchain-d5bbcb3c940d72959e0fc5c039c0bd716dd29cc0",
     urls = tf_mirror_urls(
-        "https://github.com/google-ml-infra/rules_ml_toolchain/archive/6734d2a174bf29e731d3f473743d1cc1a86100c3.tar.gz",
+        "https://github.com/ybaturina/rules_ml_toolchain/archive/d5bbcb3c940d72959e0fc5c039c0bd716dd29cc0.tar.gz",
     ),
 )
 
