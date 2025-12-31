@@ -1,0 +1,143 @@
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..d6d4ed7 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -202,6 +202,20 @@ def _python_pjit_helper(fun, infer_params_fn, *args, **kwargs):
+   return outs, out_flat, out_tree, args_flat
+ 
+ 
++def _has_dynamic_shape_tracers(*args, **kwargs):
++  """Check if any argument is a tracer with dynamic (non-constant) shape."""
++  from jax.tree_util import tree_leaves
++  if not config.jax_dynamic_shapes:
++    return False
++  leaves = tree_leaves((args, kwargs))
++  for leaf in leaves:
++    if isinstance(leaf, core.Tracer):
++      aval = leaf.aval
++      if hasattr(aval, 'shape') and not core.is_constant_shape(aval.shape):
++        return True
++  return False
++
++
+ def _python_pjit(fun: Callable, infer_params_fn):
+ 
+   @wraps(fun)
+@@ -209,11 +223,17 @@ def _python_pjit(fun: Callable, infer_params_fn):
+   def wrapped(*args, **kwargs):
+     if config.jax_disable_jit:
+       return fun(*args, **kwargs)
++    # When tracing with dynamic shapes, call the function directly
++    # to let the normal tracing mechanism handle the primitives.
++    # This avoids issues with creating jaxprs for dynamic-shaped inputs.
++    if _has_dynamic_shape_tracers(*args, **kwargs):
++      return fun(*args, **kwargs)
+     return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+ 
+   def _python_pjit_evict_fn():
+     _create_pjit_jaxpr.evict_function(fun)  # type: ignore
+   wrapped.clear_cache = _python_pjit_evict_fn
++  wrapped._fun = fun  # Store the original function for inline path
+   return wrapped
+ 
+ class _MostRecentPjitCallExecutable(threading.local):
+@@ -242,6 +262,12 @@ def _cpp_pjit(fun: Callable, infer_params_fn, static_argnums, static_argnames,
+ 
+   @api_boundary
+   def cache_miss(*args, **kwargs):
++    # When tracing with dynamic shapes, call the function directly
++    # to let the normal tracing mechanism handle the primitives.
++    if _has_dynamic_shape_tracers(*args, **kwargs):
++      outs = fun(*args, **kwargs)
++      # Return outs with None fastpath_data to indicate no caching
++      return outs, None
+     outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+         fun, infer_params_fn, *args, **kwargs)
+ 
+@@ -312,9 +338,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+@@ -358,7 +381,10 @@ def pre_infer_params(fun, in_shardings, out_shardings,
+ def post_infer_params(fun, infer_params_fn, static_argnums, static_argnames,
+                       donate_argnums, abstracted_axes,
+                       pjit_has_explicit_sharding):
+-  if FLAGS.experimental_cpp_pjit and abstracted_axes is None:
++  # Use Python path when dynamic shapes are enabled to support the bypass
++  # for tracer inputs with dynamic shapes.
++  if (FLAGS.experimental_cpp_pjit and abstracted_axes is None
++      and not config.jax_dynamic_shapes):
+     wrapped = _cpp_pjit(fun, infer_params_fn, static_argnums, static_argnames,
+                         donate_argnums, pjit_has_explicit_sharding)
+   else:
+@@ -800,8 +826,13 @@ class PytreeLeaf:
+ 
+ 
+ @lru_cache(maxsize=4096)
+-def _process_in_axis_resources(in_shardings_thunk, global_in_avals,
+-                               in_tree, resource_env):
++def _process_in_axis_resources_cached(in_shardings_thunk, global_in_avals,
++                                      in_tree, resource_env):
++  return _process_in_axis_resources_impl(in_shardings_thunk, global_in_avals,
++                                         in_tree, resource_env)
++
++def _process_in_axis_resources_impl(in_shardings_thunk, global_in_avals,
++                                    in_tree, resource_env):
+   orig_in_shardings = in_shardings_thunk()
+   # Only do this if original in_shardings are unspecified. If they are
+   # FROM_GDA or AUTO, go via flatten_axis_resources.
+@@ -822,8 +853,26 @@ def _process_in_axis_resources(in_shardings_thunk, global_in_avals,
+   return canonicalized_shardings
+ 
+ 
++def _process_in_axis_resources(in_shardings_thunk, global_in_avals,
++                               in_tree, resource_env):
++  # Check if any avals have non-constant shapes (dynamic shapes).
++  # If so, skip caching since tracers can't be hashed.
++  has_dynamic_shapes = any(
++      not core.is_constant_shape(aval.shape) for aval in global_in_avals
++      if hasattr(aval, 'shape'))
++  if has_dynamic_shapes:
++    return _process_in_axis_resources_impl(in_shardings_thunk, global_in_avals,
++                                           in_tree, resource_env)
++  return _process_in_axis_resources_cached(in_shardings_thunk, global_in_avals,
++                                           in_tree, resource_env)
++
++
+ @lu.cache
+-def _create_pjit_jaxpr(fun, global_in_avals, debug_info, out_paths):
++def _create_pjit_jaxpr_cached(fun, global_in_avals, debug_info, out_paths):
++  return _create_pjit_jaxpr_impl(fun, global_in_avals, debug_info, out_paths)
++
++
++def _create_pjit_jaxpr_impl(fun, global_in_avals, debug_info, out_paths):
+   with dispatch.log_elapsed_time(f"Finished tracing + transforming {fun.__name__} "
+                                   "for pjit in {elapsed_time} sec",
+                                   event=dispatch.JAXPR_TRACE_EVENT):
+@@ -842,6 +891,20 @@ def _create_pjit_jaxpr(fun, global_in_avals, debug_info, out_paths):
+   return closed_jaxpr, final_consts, global_out_avals
+ 
+ 
++def _create_pjit_jaxpr(fun, global_in_avals, debug_info, out_paths):
++  # Check if any avals have non-constant shapes (dynamic shapes).
++  # If so, skip caching since tracers can't be hashed.
++  has_dynamic_shapes = any(
++      not core.is_constant_shape(aval.shape) for aval in global_in_avals
++      if hasattr(aval, 'shape'))
++  if has_dynamic_shapes:
++    return _create_pjit_jaxpr_impl(fun, global_in_avals, debug_info, out_paths)
++  return _create_pjit_jaxpr_cached(fun, global_in_avals, debug_info, out_paths)
++
++# Expose evict_function for cache clearing
++_create_pjit_jaxpr.evict_function = _create_pjit_jaxpr_cached.evict_function
++
++
+ @lru_cache(maxsize=4096)
+ def _check_and_canonicalize_out_shardings(
+     out_shardings_thunk, out_tree, global_out_avals):

@@ -1,0 +1,80 @@
+diff --git a/jax/_src/core.py b/jax/_src/core.py
+index 61d5fcd..762a5b4 100644
+--- a/jax/_src/core.py
++++ b/jax/_src/core.py
+@@ -1677,7 +1677,19 @@ class DShapedArray(UnshapedArray):
+             and self.weak_type == other.weak_type)
+ 
+   def __hash__(self):
+-    return hash((self.shape, self.dtype, self.weak_type))
++    # Handle shapes that may contain Tracer objects (for dynamic shapes)
++    # by using id() for unhashable elements
++    def _hashable_shape(shape):
++      result = []
++      for d in shape:
++        try:
++          hash(d)
++          result.append(d)
++        except TypeError:
++          # Use id for unhashable elements like Tracers
++          result.append(id(d))
++      return tuple(result)
++    return hash((_hashable_shape(self.shape), self.dtype, self.weak_type))
+ 
+   def join(self, other):
+     if (symbolic_equal_shape(self.shape, other.shape) and
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..e920248 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -312,9 +312,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+diff --git a/jax/interpreters/partial_eval.py b/jax/interpreters/partial_eval.py
+index b6d4492..b19d169 100644
+--- a/jax/interpreters/partial_eval.py
++++ b/jax/interpreters/partial_eval.py
+@@ -1721,6 +1721,8 @@ class DynamicJaxprTrace(core.Trace):
+     return self.main.jaxpr_stack[-1]  # pytype: disable=attribute-error
+ 
+   def new_arg(self, aval):
++    # Lift any tracers in the shape from outer traces
++    aval = self._lift_tracers_in_aval(aval)
+     tracer = DynamicJaxprTracer(self, aval, source_info_util.current())
+     self.frame.tracers.append(tracer)
+     self.frame.tracer_to_var[id(tracer)] = var = self.frame.newvar(aval)
+@@ -1732,6 +1734,7 @@ class DynamicJaxprTrace(core.Trace):
+     tracer = self.frame.constid_to_tracer.get(id(c))
+     if tracer is None:
+       aval = raise_to_shaped(get_aval(c), weak_type=dtypes.is_weakly_typed(c))
++      aval = self._lift_tracers_in_aval(aval)
+       tracer = self._new_const(aval, c)
+     return tracer
+ 
+@@ -2330,8 +2333,17 @@ def _substitute_vars_in_type(
+     consts: Dict[Var, Literal], env: Dict[Var, Var], a: AbstractValue
+   ) -> AbstractValue:
+   if isinstance(a, DShapedArray) and any(isinstance(d, Var) for d in a.shape):
+-    shape = [consts[d].val if d in consts else env[d]  # type: ignore
+-             if isinstance(d, Var) else d for d in a.shape]
++    def subst(d):
++      if isinstance(d, Var):
++        if d in consts:
++          return consts[d].val
++        elif d in env:
++          return env[d]
++        else:
++          # Variable from outer scope, keep as-is
++          return d
++      return d
++    shape = [subst(d) for d in a.shape]
+     return a.update(shape=tuple(shape))
+   else:
+     return a

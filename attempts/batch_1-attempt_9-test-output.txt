@@ -1,0 +1,1240 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.14, pytest-9.0.2, pluggy-1.6.0 -- /workdir/jax/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workdir/jax
+configfile: pytest.ini
+plugins: timeout-2.4.0, xdist-3.8.0
+timeout: 1500.0s
+timeout method: thread
+timeout func_only: False
+collecting ... collected 410 items
+
+tests/api_test_oracle.py::CPPJitTest::testBuffersAreFreedPromptly PASSED [  0%]
+tests/api_test_oracle.py::CPPJitTest::test_cache_key_defaults PASSED     [  0%]
+tests/api_test_oracle.py::CPPJitTest::test_caches_depend_on_axis_env PASSED [  0%]
+tests/api_test_oracle.py::CPPJitTest::test_caches_dont_depend_on_unnamed_axis_env PASSED [  0%]
+tests/api_test_oracle.py::CPPJitTest::test_complex_support PASSED        [  1%]
+tests/api_test_oracle.py::CPPJitTest::test_concurrent_jit PASSED         [  1%]
+tests/api_test_oracle.py::CPPJitTest::test_cpp_jit_raises_on_non_hashable_static_argnum PASSED [  1%]
+tests/api_test_oracle.py::CPPJitTest::test_cpp_jit_raises_other_exceptions_when_hashing_fails PASSED [  1%]
+tests/api_test_oracle.py::CPPJitTest::test_cpp_jitted_function_returns_PyBuffer PASSED [  2%]
+tests/api_test_oracle.py::CPPJitTest::test_device_to_device_copy_between_backends_jit SKIPPED [  2%]
+tests/api_test_oracle.py::CPPJitTest::test_device_to_device_copy_between_backends_pjit SKIPPED [  2%]
+tests/api_test_oracle.py::CPPJitTest::test_disable_jit PASSED            [  2%]
+tests/api_test_oracle.py::CPPJitTest::test_explicit_backend_jit SKIPPED  [  3%]
+tests/api_test_oracle.py::CPPJitTest::test_explicit_backend_pjit SKIPPED [  3%]
+tests/api_test_oracle.py::CPPJitTest::test_infer_argnums_and_argnames PASSED [  3%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_argnames_validation PASSED [  3%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_argnums_overflow_error0 PASSED [  4%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_argnums_overflow_error1 PASSED [  4%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_bad_input PASSED          [  4%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_cache_clear PASSED        [  4%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_deep_copy PASSED          [  5%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_default_device_jit SKIPPED [  5%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_default_device_pjit SKIPPED [  5%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_default_platform PASSED   [  5%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_device PASSED             [  6%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_donate_argnums_invalidates_input PASSED [  6%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_donate_argnums_static_argnums PASSED [  6%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_donate_argnums_warning_raised PASSED [  6%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_donate_argnums_weak_type PASSED [  7%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_enum_as_dict_keys_fails PASSED [  7%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_global_cache PASSED       [  7%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_kwargs0 PASSED            [  7%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_kwargs1 PASSED            [  8%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info PASSED     [  8%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info_static_argnames0 PASSED [  8%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info_static_argnames1 PASSED [  8%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info_static_argnames2 PASSED [  9%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info_static_argnums0 PASSED [  9%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info_static_argnums1 PASSED [  9%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_arg_info_static_argnums2 PASSED [  9%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_as_text PASSED      [ 10%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile PASSED      [ 10%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_arg_type_mismatch PASSED [ 10%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_as_text PASSED [ 10%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_compiler_ir PASSED [ 10%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_cost_analysis PASSED [ 11%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_executable PASSED [ 11%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_in_tree_mismatch PASSED [ 11%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_memory_analysis PASSED [ 11%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_multi_arg PASSED [ 12%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_sharding_computation PASSED [ 12%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_trivial PASSED [ 12%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_trivial_in_tree_mismatch PASSED [ 12%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_trivial_multi_arg PASSED [ 13%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compile_vmap PASSED [ 13%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_compiler_ir PASSED  [ 13%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_cost_analysis PASSED [ 13%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_donate_argnums_available PASSED [ 14%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_duck_typing PASSED  [ 14%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_no_prunning PASSED  [ 14%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_result_info PASSED  [ 14%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_trivial_compile_compiler_ir PASSED [ 15%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_lower_trivial_compiler_ir PASSED [ 15%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_masked_array PASSED       [ 15%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_nan_times_zero PASSED     [ 15%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_nested_donate_ignored PASSED [ 16%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_of_generator PASSED       [ 16%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_of_noncallable PASSED     [ 16%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_of_nonweakreferenceable_function PASSED [ 16%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_on_all_devices PASSED     [ 17%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_python_builtin PASSED     [ 17%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_raises_on_first_invocation_on_non_hashable_static_argnum PASSED [ 17%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_reference_dropping PASSED [ 17%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_repr PASSED               [ 18%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_repr_errors PASSED        [ 18%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_shallow_copy PASSED       [ 18%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_static_argnums_requires_type_equality PASSED [ 18%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_static_args0 PASSED       [ 19%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_static_args1 PASSED       [ 19%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_with_many_args_works PASSED [ 19%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_with_mismatched_static_argnames PASSED [ 19%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_with_pruned_args0 PASSED  [ 20%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_with_pruned_args1 PASSED  [ 20%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_with_pruned_args2 PASSED  [ 20%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_with_static_argnames PASSED [ 20%]
+tests/api_test_oracle.py::CPPJitTest::test_jit_wrapped_attributes PASSED [ 20%]
+tests/api_test_oracle.py::CPPJitTest::test_jnp_array_copy PASSED         [ 21%]
+tests/api_test_oracle.py::CPPJitTest::test_mismatched_nested_backends SKIPPED [ 21%]
+tests/api_test_oracle.py::CPPJitTest::test_new_static_argnum_on_keyword_arguments PASSED [ 21%]
+tests/api_test_oracle.py::CPPJitTest::test_new_static_argnum_with_default_arguments PASSED [ 21%]
+tests/api_test_oracle.py::CPPJitTest::test_omnistaging PASSED            [ 22%]
+tests/api_test_oracle.py::CPPJitTest::test_static_argnum_on_method PASSED [ 22%]
+tests/api_test_oracle.py::CPPJitTest::test_static_argnum_on_static_method_is_not_supported PASSED [ 22%]
+tests/api_test_oracle.py::CPPJitTest::test_static_args_equality PASSED   [ 22%]
+tests/api_test_oracle.py::CPPJitTest::test_staticmethod_is_not_supported PASSED [ 23%]
+tests/api_test_oracle.py::CPPJitTest::test_trivial_computations PASSED   [ 23%]
+tests/api_test_oracle.py::CPPJitTest::test_trivial_computations_with_tokens PASSED [ 23%]
+tests/api_test_oracle.py::JaxprTest::test_abstract_inputs PASSED         [ 23%]
+tests/api_test_oracle.py::JaxprTest::test_cond PASSED                    [ 24%]
+tests/api_test_oracle.py::JaxprTest::test_const PASSED                   [ 24%]
+tests/api_test_oracle.py::JaxprTest::test_convert_element_type_literal_constant_folding PASSED [ 24%]
+tests/api_test_oracle.py::JaxprTest::test_elide_trivial_broadcasts PASSED [ 24%]
+tests/api_test_oracle.py::JaxprTest::test_elide_trivial_convert_element_types PASSED [ 25%]
+tests/api_test_oracle.py::JaxprTest::test_make_jaxpr_axis_env PASSED     [ 25%]
+tests/api_test_oracle.py::JaxprTest::test_make_jaxpr_named PASSED        [ 25%]
+tests/api_test_oracle.py::JaxprTest::test_make_jaxpr_return_shape PASSED [ 25%]
+tests/api_test_oracle.py::JaxprTest::test_make_jaxpr_static_argnums PASSED [ 26%]
+tests/api_test_oracle.py::JaxprTest::test_scalar_literals PASSED         [ 26%]
+tests/api_test_oracle.py::JaxprTest::test_vjp_reduce_axes_jaxpr0 PASSED  [ 26%]
+tests/api_test_oracle.py::JaxprTest::test_vjp_reduce_axes_jaxpr1 PASSED  [ 26%]
+tests/api_test_oracle.py::JaxprTest::test_weak_type_jit_invariance PASSED [ 27%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_add FAILED [ 27%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_batchpoly_neuralnet FAILED [ 27%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_broadcast PASSED [ 27%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_dot FAILED [ 28%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_jnp FAILED [ 28%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_staging PASSED [ 28%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_staging_multiple_shape_vars PASSED [ 28%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_staging_repeated PASSED [ 29%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_and_broadcasting_polymorphic_shape FAILED [ 29%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_and_passing_arg_addition SKIPPED [ 29%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_and_passing_size_addition SKIPPED [ 29%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_dynamic_shape FAILED [ 30%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_polymorphic_shape FAILED [ 30%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_polymorphic_shape_and_adding FAILED [ 30%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_repeated_shapes FAILED [ 30%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_return_polymorphic_shape PASSED [ 30%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_return_polymorphic_shape2 PASSED [ 31%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_staging FAILED [ 31%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_staging2 FAILED [ 31%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_staging3 FAILED [ 31%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_passing_in_equal_polymorphic_shapes_and_adding FAILED [ 32%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_shape_errors_distinct_vars FAILED [ 32%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_shape_errors_var_and_lit FAILED [ 32%]
+tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_staging_repeated_nested FAILED [ 32%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_bint_broadcast SKIPPED [ 33%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_einsum_basic SKIPPED [ 33%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_grad_basic SKIPPED [ 33%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_inferring_valid_subjaxpr_type_add SKIPPED [ 33%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_jvp_basic SKIPPED [ 34%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_jvp_broadcast SKIPPED [ 34%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_linearize_basic SKIPPED [ 34%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_linearize_basic2 SKIPPED [ 34%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_mlp_autodiff_dynamic_batch_inner SKIPPED [ 35%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_mlp_autodiff_dynamic_batch_toplevel SKIPPED [ 35%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_shape_tuple_argument_to_zeros SKIPPED [ 35%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_slicing_basic_jaxpr SKIPPED [ 35%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_vmap_abstracted_axes_2d SKIPPED [ 36%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_vmap_abstracted_axis SKIPPED [ 36%]
+tests/dynamic_api_test_oracle.py::DynamicShapeAutodiffTest::test_vmap_of_indexing_basic SKIPPED [ 36%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_arange SKIPPED [ 36%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_bint_add SKIPPED [ 37%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_bint_basic SKIPPED [ 37%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_bint_compilation_cache SKIPPED [ 37%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_bint_compilation_cache2 SKIPPED [ 37%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_bint_iota SKIPPED [ 38%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_broadcast SKIPPED [ 38%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_concatenate SKIPPED [ 38%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_cond SKIPPED [ 38%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_gather_basic_bounded SKIPPED [ 39%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_jit_basic_iree SKIPPED [ 39%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_jit_basic_iree_2 SKIPPED [ 39%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_jit_dependent_pair_output_iree SKIPPED [ 39%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_jit_of_broadcast SKIPPED [ 40%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_jit_of_broadcast2 SKIPPED [ 40%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_jit_polymorphic_output_iree SKIPPED [ 40%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_lower_abstracted_axes SKIPPED [ 40%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_lower_abstracted_axes_shapedtypestruct SKIPPED [ 40%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_matmul SKIPPED [ 41%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_matmul_shape_error SKIPPED [ 41%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_mlp_autodiff_dynamic_batch_bint SKIPPED [ 41%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_mlp_autodiff_dynamic_batch_iree SKIPPED [ 41%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_nested SKIPPED [ 42%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_nested_arange SKIPPED [ 42%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_reshape SKIPPED [ 42%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_scan_basic SKIPPED [ 42%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_slicing_basic SKIPPED [ 43%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_slicing_basic_execute SKIPPED [ 43%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_slicing_basic_lower SKIPPED [ 43%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_stack SKIPPED [ 43%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_transpose SKIPPED [ 44%]
+tests/dynamic_api_test_oracle.py::DynamicShapeExecutionTest::test_zeros SKIPPED [ 44%]
+tests/dynamic_api_test_oracle.py::PileTest::test_internal_pile SKIPPED   [ 44%]
+tests/dynamic_api_test_oracle.py::PileTest::test_make_pile_from_dynamic_shape SKIPPED [ 44%]
+tests/dynamic_api_test_oracle.py::PileTest::test_pile_map_eltwise SKIPPED [ 45%]
+tests/dynamic_api_test_oracle.py::PileTest::test_pile_map_matrix_dot SKIPPED [ 45%]
+tests/dynamic_api_test_oracle.py::PileTest::test_pile_map_vector_dot SKIPPED [ 45%]
+tests/pjit_test_oracle.py::PJitTest::testAutodiffCache SKIPPED (Test...) [ 45%]
+tests/pjit_test_oracle.py::PJitTest::testAutodiff_2 SKIPPED (Test re...) [ 46%]
+tests/pjit_test_oracle.py::PJitTest::testAutodiff_2x1 SKIPPED (Test ...) [ 46%]
+tests/pjit_test_oracle.py::PJitTest::testAutodiff_2x2 SKIPPED (Test ...) [ 46%]
+tests/pjit_test_oracle.py::PJitTest::testBasic1D SKIPPED (Test requi...) [ 46%]
+tests/pjit_test_oracle.py::PJitTest::testBasic1DWithMeshContextManager SKIPPED [ 47%]
+tests/pjit_test_oracle.py::PJitTest::testBasic2D SKIPPED (Test requi...) [ 47%]
+tests/pjit_test_oracle.py::PJitTest::testBufferDonation SKIPPED (Tes...) [ 47%]
+tests/pjit_test_oracle.py::PJitTest::testCaching SKIPPED (Test requi...) [ 47%]
+tests/pjit_test_oracle.py::PJitTest::testDeviceBufferAval PASSED         [ 48%]
+tests/pjit_test_oracle.py::PJitTest::testDifferentNestedMesh SKIPPED     [ 48%]
+tests/pjit_test_oracle.py::PJitTest::testEvalJaxpr SKIPPED (Test req...) [ 48%]
+tests/pjit_test_oracle.py::PJitTest::testGradOfConstraint SKIPPED (T...) [ 48%]
+tests/pjit_test_oracle.py::PJitTest::testInfeed SKIPPED (Fails in OS...) [ 49%]
+tests/pjit_test_oracle.py::PJitTest::testJitOfPjitDisallowed SKIPPED     [ 49%]
+tests/pjit_test_oracle.py::PJitTest::testLowerAsText SKIPPED (Test r...) [ 49%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompile SKIPPED (Test ...) [ 49%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileArgTypeMismatch SKIPPED [ 50%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileAsText SKIPPED      [ 50%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileCompilerIR SKIPPED  [ 50%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileCostAnalysis SKIPPED [ 50%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileExecutable SKIPPED  [ 50%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileInTreeMismatch SKIPPED [ 51%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileMemoryAnalysis SKIPPED [ 51%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileWithAvals SKIPPED   [ 51%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompileWithKwargs SKIPPED  [ 51%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCompilerIR SKIPPED (Te...) [ 52%]
+tests/pjit_test_oracle.py::PJitTest::testLowerCostAnalysis SKIPPED (...) [ 52%]
+tests/pjit_test_oracle.py::PJitTest::testLowerDonateArgnumsAvailable SKIPPED [ 52%]
+tests/pjit_test_oracle.py::PJitTest::testLowerWithDuckTyping SKIPPED     [ 52%]
+tests/pjit_test_oracle.py::PJitTest::testMeshDecorator SKIPPED (Test...) [ 53%]
+tests/pjit_test_oracle.py::PJitTest::testNested SKIPPED (Test requir...) [ 53%]
+tests/pjit_test_oracle.py::PJitTest::testNonArrayArg SKIPPED (Test r...) [ 53%]
+tests/pjit_test_oracle.py::PJitTest::testNonHashableAxisResources SKIPPED [ 53%]
+tests/pjit_test_oracle.py::PJitTest::testNoopPartitionSpecs SKIPPED      [ 54%]
+tests/pjit_test_oracle.py::PJitTest::testOutfeed SKIPPED (Skipping o...) [ 54%]
+tests/pjit_test_oracle.py::PJitTest::testSameNestedMesh SKIPPED (Tes...) [ 54%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraint SKIPPED      [ 54%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintPyTree SKIPPED [ 55%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintPyTreeVmapWithUnconstrainedDims SKIPPED [ 55%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintPyTreeWithArray SKIPPED [ 55%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintPyTreeWithUnconstrainedDims SKIPPED [ 55%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintStablehlo SKIPPED [ 56%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintWithArray SKIPPED [ 56%]
+tests/pjit_test_oracle.py::PJitTest::testShardingConstraintWithArrayOpSharding SKIPPED [ 56%]
+tests/pjit_test_oracle.py::PJitTest::testShardingInXMap SKIPPED (Tes...) [ 56%]
+tests/pjit_test_oracle.py::PJitTest::testTwoMeshAxisSharding SKIPPED     [ 57%]
+tests/pjit_test_oracle.py::PJitTest::testUnevenShardingConstraint SKIPPED [ 57%]
+tests/pjit_test_oracle.py::PJitTest::testVMap SKIPPED (Test requires...) [ 57%]
+tests/pjit_test_oracle.py::PJitTest::testVMapShardingConstraint SKIPPED  [ 57%]
+tests/pjit_test_oracle.py::PJitTest::testVMapShardingConstraintWithSpmdAxis SKIPPED [ 58%]
+tests/pjit_test_oracle.py::PJitTest::testWithCustomPRNGKey SKIPPED (...) [ 58%]
+tests/pjit_test_oracle.py::PJitTest::test_custom_partitioner SKIPPED     [ 58%]
+tests/pjit_test_oracle.py::PJitTest::test_local_sharded_key_array_sda SKIPPED [ 58%]
+tests/pjit_test_oracle.py::PJitTest::test_static_argnums SKIPPED (Te...) [ 59%]
+tests/pjit_test_oracle.py::PJitTest::test_with_sharding_constraint_is_compatible_error SKIPPED [ 59%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_gda_auto_shardings_len SKIPPED [ 59%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_arr_auto_sharding_array_1d_array SKIPPED [ 59%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_arr_auto_sharding_array_2d_array SKIPPED [ 60%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_arr_auto_sharding_array_3d_array SKIPPED [ 60%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_arr_partial_auto_sharding_array_1d_array SKIPPED [ 60%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_arr_partial_auto_sharding_array_2d_array SKIPPED [ 60%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_arr_partial_auto_sharding_array_3d_array SKIPPED [ 60%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_pjit_array_error SKIPPED [ 61%]
+tests/pjit_test_oracle.py::AutoShardingPjitTest::test_xla_arr_sharding_mismatch SKIPPED [ 61%]
+tests/pjit_test_oracle.py::ArrayPjitTest::testLowerCompileWithStaticArguments SKIPPED [ 61%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_aot_nested_pjit_closing_over_const_top_level PASSED [ 61%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_array_device_assignment_mismatch_in_and_out_shardings SKIPPED [ 62%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_array_device_assignment_mismatch_out_shardings SKIPPED [ 62%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_array_device_assignment_mismatch_with_mesh SKIPPED [ 62%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_array_enabled_non_empty_mesh_with_pspec PASSED [ 62%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_array_lower_compile SKIPPED [ 63%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_autodiff_with_device_arg SKIPPED [ 63%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_autodiff_with_single_device_sharding PASSED [ 63%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_concurrent_pjit PASSED    [ 63%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_device_assignment_mismatch_apply_primitive SKIPPED [ 64%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_device_put_on_different_sharding SKIPPED [ 64%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_device_put_sharding_nondivisible_sharding_error SKIPPED [ 64%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_device_put_sharding_prng SKIPPED [ 64%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_fast_path_array SKIPPED   [ 65%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_global_array_to_host_local_array_already_host_local SKIPPED [ 65%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_globally_sharded_key_array_8x4_multi_device SKIPPED [ 65%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_globally_sharded_key_array_8x4_multi_device_with_out_sharding SKIPPED [ 65%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_globally_sharded_key_array_result_8x4_single_device PASSED [ 66%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_grad_of_pjit_single_device_sharding PASSED [ 66%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_in_axis_resources_mismatch_error SKIPPED [ 66%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_in_axis_resources_same_as_array_sharding SKIPPED [ 66%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_jit_device_with_sharding_constraint_error SKIPPED [ 67%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_jit_nested_xmap_lower_arg_info SKIPPED [ 67%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_jit_nested_xmap_lower_result_info SKIPPED [ 67%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_jit_with_mesh_context_manager PASSED [ 67%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_jit_with_sharding_constraint_committed_inp_error SKIPPED [ 68%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_mixed_inputs SKIPPED      [ 68%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_multi_device_pjit_mul SKIPPED [ 68%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_nested_pjit_closing_over_const_top_level_and_tracer PASSED [ 68%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_nested_pjit_closing_over_top_level_const PASSED [ 69%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_nested_pjit_closing_over_tracer PASSED [ 69%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_new_static_argnum_on_keyword_arguments PASSED [ 69%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_new_static_argnum_with_default_arguments PASSED [ 69%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_no_input_output PASSED    [ 70%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_not_xlacompatible_sharding_error PASSED [ 70%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_numpy_array_input SKIPPED [ 70%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_numpy_array_input_assume_fully_replicated SKIPPED [ 70%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_out_sharding_indices_id_cache_hit SKIPPED [ 70%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_multi_input_multi_output_mesh1 SKIPPED [ 71%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_multi_input_multi_output_mesh2 SKIPPED [ 71%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_multi_input_multi_output_mesh3 SKIPPED [ 71%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_same_sharding_aot SKIPPED [ 71%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_single_output_fully_replicated_output SKIPPED [ 72%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_single_output_fully_sharded_output SKIPPED [ 72%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_single_output_with_mesh_context_manager_fully_replicated_output SKIPPED [ 72%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_array_single_output_with_mesh_context_manager_fully_sharded_output SKIPPED [ 72%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_committed_array_different_devices SKIPPED [ 73%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_device_backend_axis_resources_error PASSED [ 73%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_device_backend_both_error PASSED [ 73%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_different_default_device SKIPPED [ 73%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_different_device_recompilation SKIPPED [ 74%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_disable_jit PASSED   [ 74%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_function_cache_cpp PASSED [ 74%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_inline PASSED        [ 74%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_keep_unused_default_false PASSED [ 75%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_keep_unused_true PASSED [ 75%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_kwargs PASSED        [ 75%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_kwargs_axis_resources_error PASSED [ 75%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_mesh_with_device_or_backend_error PASSED [ 76%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_nested_uncommitted_output PASSED [ 76%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_no_global_cache_hit_axis_resources PASSED [ 76%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_on_different_default_device_with_uncommitted_inputs SKIPPED [ 76%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_pytree_inp_device_assignment_mismatch SKIPPED [ 77%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_sin_nested SKIPPED   [ 77%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_single_device_sharding_add PASSED [ 77%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_single_device_sharding_cache PASSED [ 77%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_single_device_sharding_mul PASSED [ 78%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_uncommitted_array_and_committed_array SKIPPED [ 78%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_uncommitted_array_in_axis_resources_reshard SKIPPED [ 78%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_uncommitted_array_multi_devices SKIPPED [ 78%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_uncommitted_array_reshard SKIPPED [ 79%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_with_backend_arg SKIPPED [ 79%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_with_device_arg SKIPPED [ 79%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_with_device_arg_input_from_another_pjit SKIPPED [ 79%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_with_mismatched_static_argnames PASSED [ 80%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_with_static_argnames PASSED [ 80%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pjit_with_static_argnames_cpp_dispatch PASSED [ 80%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pmap_in_axis_resources_error PASSED [ 80%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pmap_pjit_axis_index PASSED [ 80%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pmap_sharding_input_pjit_in_axis_resources SKIPPED [ 81%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pmap_sharding_input_to_pjit_multi_device SKIPPED [ 81%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_pmap_sharding_input_to_pjit_single_device PASSED [ 81%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_same_out_sharding_id SKIPPED [ 81%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_set_both_axis_resources_and_shardings PASSED [ 82%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_set_both_wsc_axis_resources_and_shardings PASSED [ 82%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_set_none_wsc_axis_resources_and_shardings PASSED [ 82%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_single_device_add_single_compile PASSED [ 82%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_single_device_pjit_cpp_dispatch PASSED [ 83%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_trivial_computation SKIPPED [ 83%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_trivial_computation_with_replicated_literal SKIPPED [ 83%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_trivial_computation_with_sharded_const SKIPPED [ 83%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_trivial_computation_with_sharded_const_using_transposed_mesh SKIPPED [ 84%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_unspecified_out_axis_resources SKIPPED [ 84%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_vmap_of_jvp_pjit_no_axis_resources SKIPPED [ 84%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_vmap_of_jvp_pjit_no_axis_resources_2d SKIPPED [ 84%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_with_sharding_constraint_jit SKIPPED [ 85%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_with_sharding_constraint_pjit SKIPPED [ 85%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_with_sharding_constraint_spmd_axis_name SKIPPED [ 85%]
+tests/pjit_test_oracle.py::ArrayPjitTest::test_with_sharding_constraint_with_two_meshes SKIPPED [ 85%]
+tests/pjit_test_oracle.py::PJitErrorTest::testAxisResourcesMismatch SKIPPED [ 86%]
+tests/pjit_test_oracle.py::PJitErrorTest::testCatchesInnerXMapErrors SKIPPED [ 86%]
+tests/pjit_test_oracle.py::PJitErrorTest::testConstraintShardsXMapAxis SKIPPED [ 86%]
+tests/pjit_test_oracle.py::PJitErrorTest::testEmptyMesh PASSED           [ 86%]
+tests/pjit_test_oracle.py::PJitErrorTest::testInputShardsXMapAxis SKIPPED [ 87%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNestedDifferentResources SKIPPED [ 87%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNonDivisibleArgs_2 SKIPPED [ 87%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNonDivisibleArgs_2x1 SKIPPED [ 87%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNonDivisibleArgs_2x2 SKIPPED [ 88%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNonDivisibleOuts_2 SKIPPED [ 88%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNonDivisibleOuts_2x1 SKIPPED [ 88%]
+tests/pjit_test_oracle.py::PJitErrorTest::testNonDivisibleOuts_2x2 SKIPPED [ 88%]
+tests/pjit_test_oracle.py::PJitErrorTest::testOutputShardsXMapAxis SKIPPED [ 89%]
+tests/pjit_test_oracle.py::PJitErrorTest::testRankTooLowArgs SKIPPED     [ 89%]
+tests/pjit_test_oracle.py::PJitErrorTest::testRankTooLowArgsAxisResourcesNone SKIPPED [ 89%]
+tests/pjit_test_oracle.py::PJitErrorTest::testRankTooLowConstraint SKIPPED [ 89%]
+tests/pjit_test_oracle.py::PJitErrorTest::testRankTooLowOuts SKIPPED     [ 90%]
+tests/pjit_test_oracle.py::PJitErrorTest::testRepeatedInResources SKIPPED [ 90%]
+tests/pjit_test_oracle.py::PJitErrorTest::testRepeatedOutResources SKIPPED [ 90%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesArgs_2 PASSED [ 90%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesArgs_2x1 PASSED [ 90%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesArgs_2x2 PASSED [ 91%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesConstraint_2 PASSED [ 91%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesConstraint_2x1 PASSED [ 91%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesConstraint_2x2 PASSED [ 91%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesOuts_2 PASSED [ 92%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesOuts_2x1 PASSED [ 92%]
+tests/pjit_test_oracle.py::PJitErrorTest::testUndefinedResourcesOuts_2x2 PASSED [ 92%]
+tests/pjit_test_oracle.py::PJitErrorTest::test_pjit_with_deleted_input_at_first_call_committed PASSED [ 92%]
+tests/pjit_test_oracle.py::PJitErrorTest::test_pjit_with_deleted_input_at_first_call_uncommitted PASSED [ 93%]
+tests/pjit_test_oracle.py::PJitErrorTest::test_pjit_with_deleted_input_at_subsequent_call_committed PASSED [ 93%]
+tests/pjit_test_oracle.py::PJitErrorTest::test_pjit_with_deleted_input_at_subsequent_call_uncommitted PASSED [ 93%]
+tests/pjit_test_oracle.py::UtilTest::testOpShardingRoundTrip PASSED      [ 93%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_all_specified PASSED [ 94%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_all_unspecified PASSED [ 94%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_mix_1 PASSED [ 94%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_mix_2 PASSED [ 94%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_mix_3 PASSED [ 95%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_mix_4 PASSED [ 95%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_only_specified PASSED [ 95%]
+tests/pjit_test_oracle.py::UtilTest::test_all_or_non_unspecified_only_unspecified PASSED [ 95%]
+tests/pjit_test_oracle.py::UtilTest::test_array_mapping_to_axis_resources_combine PASSED [ 96%]
+tests/pjit_test_oracle.py::UtilTest::test_array_mapping_to_axis_resources_linear PASSED [ 96%]
+tests/pjit_test_oracle.py::UtilTest::test_array_mapping_to_axis_resources_multi_skip PASSED [ 96%]
+tests/pjit_test_oracle.py::UtilTest::test_array_mapping_to_axis_resources_skip PASSED [ 96%]
+tests/pjit_test_oracle.py::UtilTest::test_device_indices_cache PASSED    [ 97%]
+tests/pjit_test_oracle.py::UtilTest::test_get_input_indices_fully_replicated SKIPPED [ 97%]
+tests/pjit_test_oracle.py::UtilTest::test_get_partition_spec SKIPPED     [ 97%]
+tests/pjit_test_oracle.py::UtilTest::test_mesh_sharding_spec SKIPPED     [ 97%]
+tests/pjit_test_oracle.py::UtilTest::test_mesh_with_list_devices PASSED  [ 98%]
+tests/pjit_test_oracle.py::UtilTest::test_mesh_with_string_axis_names PASSED [ 98%]
+tests/pjit_test_oracle.py::UtilTest::test_op_sharding_cache_on_mesh_pspec_sharding SKIPPED [ 98%]
+tests/pjit_test_oracle.py::UtilTest::test_op_sharding_equality_and_hash_equality PASSED [ 98%]
+tests/pjit_test_oracle.py::UtilTest::test_op_sharding_manual_replicated PASSED [ 99%]
+tests/pjit_test_oracle.py::UtilTest::test_op_sharding_partial_sharding PASSED [ 99%]
+tests/pjit_test_oracle.py::UtilTest::test_op_sharding_semantically_replicated PASSED [ 99%]
+tests/pjit_test_oracle.py::UtilTest::test_op_sharding_tuple_shardings PASSED [ 99%]
+tests/pjit_test_oracle.py::UtilTest::test_simulated_training_cache_in_pjit SKIPPED [100%]
+
+=================================== FAILURES ===================================
+____________________ DynamicShapeStagingTest.test_basic_add ____________________
+tests/dynamic_api_test_oracle.py:108: in test_basic_add
+    jaxpr = jax.make_jaxpr(f, abstracted_axes={0: 'n'})(x, y)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:104: in f
+    return x + y
+           ^^^^^
+jax/_src/core.py:644: in __add__
+    def __add__(self, other): return self.aval._add(self, other)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/numpy/array_methods.py:251: in deferring_binary_op
+    return binary_op(*args)
+           ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+____________ DynamicShapeStagingTest.test_basic_batchpoly_neuralnet ____________
+tests/dynamic_api_test_oracle.py:209: in test_basic_batchpoly_neuralnet
+    jaxpr = jax.make_jaxpr(loss, abstracted_axes=({}, {0: 'n'}))(params, batch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:200: in loss
+    preds = predict(params, inputs)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:194: in predict
+    outputs = jnp.dot(inputs, W) + b
+              ^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+____________________ DynamicShapeStagingTest.test_basic_dot ____________________
+tests/dynamic_api_test_oracle.py:157: in test_basic_dot
+    jaxpr = jax.make_jaxpr(jnp.dot, abstracted_axes=(('m', 'n'), ('n',)))(A, x)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+____________________ DynamicShapeStagingTest.test_basic_jnp ____________________
+tests/dynamic_api_test_oracle.py:122: in test_basic_jnp
+    jaxpr = jax.make_jaxpr(f, abstracted_axes={0: 'n'})(x)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:118: in f
+    y = x + jnp.sin(x)
+            ^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+_ DynamicShapeStagingTest.test_closing_over_and_broadcasting_polymorphic_shape _
+tests/dynamic_api_test_oracle.py:355: in test_closing_over_and_broadcasting_polymorphic_shape
+    jaxpr = jax.make_jaxpr(f)(3)
+            ^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:343: in f
+    return g()
+           ^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:322: in memoized_fun
+    ans = call(fun, *args)
+          ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:917: in _create_pjit_jaxpr
+    jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2048: in trace_to_jaxpr_dynamic
+    jaxpr, out_avals, consts = trace_to_subjaxpr_dynamic(
+jax/interpreters/partial_eval.py:2065: in trace_to_subjaxpr_dynamic
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:342: in g
+    return jnp.zeros(n) + x
+           ^^^^^^^^^^^^^^^^
+jax/_src/core.py:644: in __add__
+    def __add__(self, other): return self.aval._add(self, other)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/numpy/array_methods.py:251: in deferring_binary_op
+    return binary_op(*args)
+           ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+___________ DynamicShapeStagingTest.test_closing_over_dynamic_shape ____________
+tests/dynamic_api_test_oracle.py:249: in test_closing_over_dynamic_shape
+    jaxpr = jax.make_jaxpr(f)(3)
+            ^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:239: in f
+    return jax.jit(lambda: x)()
+           ^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:322: in memoized_fun
+    ans = call(fun, *args)
+          ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:917: in _create_pjit_jaxpr
+    jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2048: in trace_to_jaxpr_dynamic
+    jaxpr, out_avals, consts = trace_to_subjaxpr_dynamic(
+jax/interpreters/partial_eval.py:2066: in trace_to_subjaxpr_dynamic
+    out_tracers = map(trace.full_raise, ans)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/util.py:78: in safe_map
+    return list(map(f, *args))
+           ^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:469: in full_raise
+    return self.lift(val)
+           ^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:1735: in new_const
+    tracer = self._new_const(aval, c)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:1743: in _new_const
+    self.frame.tracer_to_var[id(tracer)] = var = self.frame.newvar(aval)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:1610: in newvar
+    new_shape = [self.tracer_to_var[id(d)] if isinstance(d, Tracer) else d
+jax/interpreters/partial_eval.py:1610: in <listcomp>
+    new_shape = [self.tracer_to_var[id(d)] if isinstance(d, Tracer) else d
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 139363687499712
+_________ DynamicShapeStagingTest.test_closing_over_polymorphic_shape __________
+tests/dynamic_api_test_oracle.py:221: in test_closing_over_polymorphic_shape
+    jaxpr = jax.make_jaxpr(f)(3)
+            ^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:219: in f
+    return jax.jit(lambda: x)()
+           ^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:322: in memoized_fun
+    ans = call(fun, *args)
+          ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:917: in _create_pjit_jaxpr
+    jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2048: in trace_to_jaxpr_dynamic
+    jaxpr, out_avals, consts = trace_to_subjaxpr_dynamic(
+jax/interpreters/partial_eval.py:2066: in trace_to_subjaxpr_dynamic
+    out_tracers = map(trace.full_raise, ans)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/util.py:78: in safe_map
+    return list(map(f, *args))
+           ^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:469: in full_raise
+    return self.lift(val)
+           ^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:1735: in new_const
+    tracer = self._new_const(aval, c)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:1743: in _new_const
+    self.frame.tracer_to_var[id(tracer)] = var = self.frame.newvar(aval)
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:1610: in newvar
+    new_shape = [self.tracer_to_var[id(d)] if isinstance(d, Tracer) else d
+jax/interpreters/partial_eval.py:1610: in <listcomp>
+    new_shape = [self.tracer_to_var[id(d)] if isinstance(d, Tracer) else d
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 139363370554672
+____ DynamicShapeStagingTest.test_closing_over_polymorphic_shape_and_adding ____
+tests/dynamic_api_test_oracle.py:278: in test_closing_over_polymorphic_shape_and_adding
+    jaxpr = jax.make_jaxpr(f)(3)  # doesn't fail on the addition!
+            ^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:266: in f
+    return g()
+           ^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:322: in memoized_fun
+    ans = call(fun, *args)
+          ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:917: in _create_pjit_jaxpr
+    jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2048: in trace_to_jaxpr_dynamic
+    jaxpr, out_avals, consts = trace_to_subjaxpr_dynamic(
+jax/interpreters/partial_eval.py:2065: in trace_to_subjaxpr_dynamic
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:265: in g
+    return x + y
+           ^^^^^
+jax/_src/core.py:644: in __add__
+    def __add__(self, other): return self.aval._add(self, other)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/numpy/array_methods.py:251: in deferring_binary_op
+    return binary_op(*args)
+           ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+__________ DynamicShapeStagingTest.test_closing_over_repeated_shapes ___________
+tests/dynamic_api_test_oracle.py:384: in test_closing_over_repeated_shapes
+    jaxpr = jax.make_jaxpr(f)(3)
+            ^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:371: in f
+    return jax.jit(lambda: x.sum(0))()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:322: in memoized_fun
+    ans = call(fun, *args)
+          ^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:917: in _create_pjit_jaxpr
+    jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2048: in trace_to_jaxpr_dynamic
+    jaxpr, out_avals, consts = trace_to_subjaxpr_dynamic(
+jax/interpreters/partial_eval.py:2065: in trace_to_subjaxpr_dynamic
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:371: in <lambda>
+    return jax.jit(lambda: x.sum(0))()
+                           ^^^^^^^^
+jax/_src/numpy/reductions.py:223: in sum
+    return _reduce_sum(a, axis=_ensure_optional_axes(axis), dtype=dtype, out=out,
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+___________ DynamicShapeStagingTest.test_jit_abstracted_axes_staging ___________
+tests/dynamic_api_test_oracle.py:446: in test_jit_abstracted_axes_staging
+    jaxpr = jax.make_jaxpr(f)(jnp.ones(3, jnp.dtype('float32')))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:212: in wrapped
+    return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:495: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr_dynamic(
+jax/_src/pjit.py:975: in _pjit_jaxpr_dynamic
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(fun, debug_info=None)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:445: in f
+    return jnp.sum(x)
+           ^^^^^^^^^^
+jax/_src/numpy/reductions.py:223: in sum
+    return _reduce_sum(a, axis=_ensure_optional_axes(axis), dtype=dtype, out=out,
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+__________ DynamicShapeStagingTest.test_jit_abstracted_axes_staging2 ___________
+tests/dynamic_api_test_oracle.py:473: in test_jit_abstracted_axes_staging2
+    jaxpr = jax.make_jaxpr(lambda n: fun(jnp.ones(n + n, jnp.dtype('float32')))
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:473: in <lambda>
+    jaxpr = jax.make_jaxpr(lambda n: fun(jnp.ones(n + n, jnp.dtype('float32')))
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:212: in wrapped
+    return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:495: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr_dynamic(
+jax/_src/pjit.py:975: in _pjit_jaxpr_dynamic
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(fun, debug_info=None)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:472: in fun
+    return jnp.sum(x)
+           ^^^^^^^^^^
+jax/_src/numpy/reductions.py:223: in sum
+    return _reduce_sum(a, axis=_ensure_optional_axes(axis), dtype=dtype, out=out,
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+__________ DynamicShapeStagingTest.test_jit_abstracted_axes_staging3 ___________
+tests/dynamic_api_test_oracle.py:501: in test_jit_abstracted_axes_staging3
+    jaxpr = jax.make_jaxpr(f, abstracted_axes=('n',))(jnp.arange(3.))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:212: in wrapped
+    return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:495: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr_dynamic(
+jax/_src/pjit.py:975: in _pjit_jaxpr_dynamic
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(fun, debug_info=None)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/numpy/reductions.py:223: in sum
+    return _reduce_sum(a, axis=_ensure_optional_axes(axis), dtype=dtype, out=out,
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+_ DynamicShapeStagingTest.test_passing_in_equal_polymorphic_shapes_and_adding __
+tests/dynamic_api_test_oracle.py:305: in test_passing_in_equal_polymorphic_shapes_and_adding
+    jaxpr = jax.make_jaxpr(f)(3)
+            ^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:294: in f
+    return g(x, x)
+           ^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+___________ DynamicShapeStagingTest.test_shape_errors_distinct_vars ____________
+TypeError: unhashable type: 'DynamicJaxprTracer'
+
+During handling of the above exception, another exception occurred:
+tests/dynamic_api_test_oracle.py:150: in test_shape_errors_distinct_vars
+    with self.assertRaisesRegex(
+E   AssertionError: "[Ii]ncompatible shapes for broadcasting" does not match "unhashable type: 'DynamicJaxprTracer'"
+____________ DynamicShapeStagingTest.test_shape_errors_var_and_lit _____________
+TypeError: unhashable type: 'DynamicJaxprTracer'
+
+During handling of the above exception, another exception occurred:
+tests/dynamic_api_test_oracle.py:140: in test_shape_errors_var_and_lit
+    with self.assertRaisesRegex(
+E   AssertionError: "[Ii]ncompatible shapes for broadcasting" does not match "unhashable type: 'DynamicJaxprTracer'"
+_____________ DynamicShapeStagingTest.test_staging_repeated_nested _____________
+tests/dynamic_api_test_oracle.py:423: in test_staging_repeated_nested
+    jaxpr = jax.make_jaxpr(f)(jnp.int32(3))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/api.py:2482: in make_jaxpr_f
+    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(
+jax/_src/profiler.py:314: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2079: in trace_to_jaxpr_dynamic2
+    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(fun, main, debug_info)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/interpreters/partial_eval.py:2094: in trace_to_subjaxpr_dynamic2
+    ans = fun.call_wrapped(*in_tracers_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/linear_util.py:166: in call_wrapped
+    ans = self.f(*args, **dict(self.params, **kwargs))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/dynamic_api_test_oracle.py:408: in f
+    return jax.jit(lambda x, y: x.sum(1) + y)(x, y)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:245: in cache_miss
+    outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+jax/_src/pjit.py:187: in _python_pjit_helper
+    args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+jax/_src/api.py:312: in infer_params
+    return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax/_src/pjit.py:544: in common_infer_params
+    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+jax/_src/pjit.py:959: in _pjit_jaxpr
+    jaxpr, final_consts, global_out_avals = _create_pjit_jaxpr(
+jax/_src/linear_util.py:317: in memoized_fun
+    result = cache.get(key, None)
+             ^^^^^^^^^^^^^^^^^^^^
+jax/_src/core.py:1680: in __hash__
+    return hash((self.shape, self.dtype, self.weak_type))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: unhashable type: 'DynamicJaxprTracer'
+---------------- generated xml file: /tmp/test_output_junit.xml ----------------
+=========================== short test summary info ============================
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_add
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_batchpoly_neuralnet
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_dot
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_basic_jnp
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_and_broadcasting_polymorphic_shape
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_dynamic_shape
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_polymorphic_shape
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_polymorphic_shape_and_adding
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_closing_over_repeated_shapes
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_staging
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_staging2
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_jit_abstracted_axes_staging3
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_passing_in_equal_polymorphic_shapes_and_adding
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_shape_errors_distinct_vars
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_shape_errors_var_and_lit
+FAILED tests/dynamic_api_test_oracle.py::DynamicShapeStagingTest::test_staging_repeated_nested
+================= 16 failed, 186 passed, 208 skipped in 30.29s =================

@@ -1,0 +1,279 @@
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..1cfac89 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -212,7 +212,7 @@ def _python_pjit(fun: Callable, infer_params_fn):
+     return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+ 
+   def _python_pjit_evict_fn():
+-    _create_pjit_jaxpr.evict_function(fun)  # type: ignore
++    _create_pjit_jaxpr_cached.evict_function(fun)  # type: ignore
+   wrapped.clear_cache = _python_pjit_evict_fn
+   return wrapped
+ 
+@@ -231,7 +231,7 @@ def _read_most_recent_pjit_call_executable():
+ 
+ def _cpp_pjit_evict_fn(self):
+   self._clear_cache()
+-  _create_pjit_jaxpr.evict_function(self._fun)  # type: ignore
++  _create_pjit_jaxpr_cached.evict_function(self._fun)  # type: ignore
+ 
+ 
+ _cpp_pjit_cache = xc._xla.PjitFunctionCache()
+@@ -312,9 +312,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+@@ -800,8 +797,14 @@ class PytreeLeaf:
+ 
+ 
+ @lru_cache(maxsize=4096)
+-def _process_in_axis_resources(in_shardings_thunk, global_in_avals,
+-                               in_tree, resource_env):
++def _process_in_axis_resources_cached(in_shardings_thunk, global_in_avals,
++                                       in_tree, resource_env):
++  return _process_in_axis_resources_impl(in_shardings_thunk, global_in_avals,
++                                          in_tree, resource_env)
++
++
++def _process_in_axis_resources_impl(in_shardings_thunk, global_in_avals,
++                                     in_tree, resource_env):
+   orig_in_shardings = in_shardings_thunk()
+   # Only do this if original in_shardings are unspecified. If they are
+   # FROM_GDA or AUTO, go via flatten_axis_resources.
+@@ -822,16 +825,89 @@ def _process_in_axis_resources(in_shardings_thunk, global_in_avals,
+   return canonicalized_shardings
+ 
+ 
++def _process_in_axis_resources(in_shardings_thunk, global_in_avals,
++                               in_tree, resource_env):
++  # Skip caching if any aval has tracers in its shape (dynamic shapes)
++  if _avals_have_tracers_in_shape(global_in_avals):
++    return _process_in_axis_resources_impl(in_shardings_thunk, global_in_avals,
++                                            in_tree, resource_env)
++  return _process_in_axis_resources_cached(in_shardings_thunk, global_in_avals,
++                                            in_tree, resource_env)
++
++
++def _avals_have_tracers_in_shape(avals):
++  """Check if any aval has Tracers in its shape."""
++  for aval in avals:
++    if isinstance(aval, core.DShapedArray):
++      for d in aval.shape:
++        if isinstance(d, core.Tracer):
++          return True
++  return False
++
++
++def _avals_to_input_type(avals):
++  """Convert avals with Tracers in shapes to an InputType with DBIdx references.
++  
++  This extracts shape tracers as implicit (non-explicit) inputs, and converts
++  the shapes to use DBIdx references.
++  """
++  # Collect unique tracers from shapes and assign DBIdx to them
++  tracer_to_dbidx = {}
++  implicit_avals = []
++  
++  for aval in avals:
++    if isinstance(aval, core.DShapedArray):
++      for d in aval.shape:
++        if isinstance(d, core.Tracer) and id(d) not in tracer_to_dbidx:
++          tracer_to_dbidx[id(d)] = pe.DBIdx(len(implicit_avals))
++          implicit_avals.append(core.get_aval(d))
++  
++  # Create implicit signature (shape vars, not explicit)
++  implicit_sig = [(aval, False) for aval in implicit_avals]
++  
++  # Create explicit signature with DBIdx references in shapes
++  explicit_sig = []
++  for aval in avals:
++    if isinstance(aval, core.DShapedArray):
++      new_shape = tuple(
++          tracer_to_dbidx[id(d)] if isinstance(d, core.Tracer) else d
++          for d in aval.shape
++      )
++      new_aval = aval.update(shape=new_shape)
++    else:
++      new_aval = aval
++    explicit_sig.append((new_aval, True))
++  
++  return tuple([*implicit_sig, *explicit_sig]), tracer_to_dbidx
++
++
+ @lu.cache
+-def _create_pjit_jaxpr(fun, global_in_avals, debug_info, out_paths):
++def _create_pjit_jaxpr_cached(fun, global_in_avals, debug_info, out_paths):
++  return _create_pjit_jaxpr_impl(fun, global_in_avals, debug_info, out_paths)
++
++
++def _create_pjit_jaxpr_impl(fun, global_in_avals, debug_info, out_paths):
+   with dispatch.log_elapsed_time(f"Finished tracing + transforming {fun.__name__} "
+                                   "for pjit in {elapsed_time} sec",
+                                   event=dispatch.JAXPR_TRACE_EVENT):
+     pe_debug = debug_info and pe.debug_info_final(fun, debug_info.traced_for)
+-    jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
+-        fun, global_in_avals, debug_info=pe_debug)
++    has_dynamic_shapes = _avals_have_tracers_in_shape(global_in_avals)
++    
++    # Check if we have dynamic shapes (Tracers in aval shapes)
++    if has_dynamic_shapes:
++      # Convert to InputType with DBIdx references
++      in_type, tracer_to_dbidx = _avals_to_input_type(global_in_avals)
++      fun = lu.annotate(fun, in_type)
++      jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(fun, debug_info=pe_debug)
++      global_out_avals = [a for a, _ in out_type]
++    else:
++      jaxpr, global_out_avals, consts = pe.trace_to_jaxpr_dynamic(
++          fun, global_in_avals, debug_info=pe_debug)
+ 
+-  jaxpr = jaxpr_debug_info(jaxpr, debug_info, out_paths())
++  # Don't apply debug info when dynamic shapes are involved because
++  # the jaxpr may have additional implicit invars for shape variables
++  if not has_dynamic_shapes:
++    jaxpr = jaxpr_debug_info(jaxpr, debug_info, out_paths())
+ 
+   if any(isinstance(c, core.Tracer) for c in consts):
+     closed_jaxpr = pe.close_jaxpr(pe.convert_constvars_jaxpr(jaxpr))
+@@ -842,6 +918,13 @@ def _create_pjit_jaxpr(fun, global_in_avals, debug_info, out_paths):
+   return closed_jaxpr, final_consts, global_out_avals
+ 
+ 
++def _create_pjit_jaxpr(fun, global_in_avals, debug_info, out_paths):
++  # Skip caching if any aval has tracers in its shape (dynamic shapes)
++  if _avals_have_tracers_in_shape(global_in_avals):
++    return _create_pjit_jaxpr_impl(fun, global_in_avals, debug_info, out_paths)
++  return _create_pjit_jaxpr_cached(fun, global_in_avals, debug_info, out_paths)
++
++
+ @lru_cache(maxsize=4096)
+ def _check_and_canonicalize_out_shardings(
+     out_shardings_thunk, out_tree, global_out_avals):
+@@ -1339,10 +1422,90 @@ def pjit_staging_rule(trace, *args, **params):
+   if (params["inline"] and
+       all(_is_unspecified(i) for i in params["in_shardings"]) and
+       all(_is_unspecified(o) for o in params["out_shardings"])):
+-    jaxpr = params['jaxpr']
+-    return core.eval_jaxpr(jaxpr.jaxpr, jaxpr.consts, *args)
++    closed_jaxpr = params['jaxpr']
++    inner_jaxpr = closed_jaxpr.jaxpr
++    # Handle case where jaxpr has more invars than args (implicit shape inputs)
++    if len(inner_jaxpr.invars) > len(args):
++      # Extract shape tracers from args' avals to fill implicit inputs
++      implicit_args = []
++      arg_idx = 0
++      for i, invar in enumerate(inner_jaxpr.invars):
++        if i < len(inner_jaxpr.invars) - len(args):
++          # This is an implicit shape input - need to extract from arg shapes
++          # Find which arg this shape var corresponds to by looking at shapes
++          for arg in args:
++            aval = arg.aval if hasattr(arg, 'aval') else core.get_aval(arg)
++            if isinstance(aval, core.DShapedArray):
++              for d in aval.shape:
++                if isinstance(d, core.Tracer):
++                  # Use the first shape tracer we find
++                  implicit_args.append(d)
++                  break
++              else:
++                continue
++              break
++          else:
++            # Fallback: use 0 if we can't find a shape tracer
++            implicit_args.append(0)
++      all_args = tuple(implicit_args) + args
++      return core.eval_jaxpr(inner_jaxpr, closed_jaxpr.consts, *all_args)
++    return core.eval_jaxpr(inner_jaxpr, closed_jaxpr.consts, *args)
+   else:
+-    return trace.default_process_primitive(pjit_p, args, params)
++    # Handle dynamic shapes: when output avals have Vars in their shapes,
++    # we need to map them to the corresponding input tracers
++    closed_jaxpr = params['jaxpr']
++    out_avals = closed_jaxpr.out_avals
++    
++    # Check if any output aval has Vars in its shape
++    has_shape_vars = any(
++        isinstance(aval, core.DShapedArray) and 
++        any(isinstance(d, core.Var) for d in aval.shape)
++        for aval in out_avals
++    )
++    
++    if has_shape_vars:
++      # Create a mapping from inner jaxpr vars to outer tracers
++      inner_jaxpr = closed_jaxpr.jaxpr
++      # The consts and args together correspond to the inner jaxpr's inputs
++      consts = closed_jaxpr.consts
++      all_inputs = list(consts) + list(args)
++      
++      # Build mapping from inner var to outer tracer/value
++      inner_to_outer = {}
++      for inner_var, outer_val in zip(inner_jaxpr.constvars, consts):
++        inner_to_outer[inner_var] = outer_val
++      for inner_var, outer_val in zip(inner_jaxpr.invars, args):
++        inner_to_outer[inner_var] = outer_val
++      
++      # Convert output avals, replacing inner Vars with outer tracers
++      converted_out_avals = []
++      for aval in out_avals:
++        if isinstance(aval, core.DShapedArray):
++          new_shape = []
++          for d in aval.shape:
++            if isinstance(d, core.Var):
++              outer_val = inner_to_outer.get(d)
++              if outer_val is not None:
++                new_shape.append(outer_val)
++              else:
++                new_shape.append(d)  # Keep as-is if not found
++            else:
++              new_shape.append(d)
++          aval = aval.update(shape=tuple(new_shape))
++        converted_out_avals.append(aval)
++      
++      # Now proceed with the converted avals
++      source_info = source_info_util.current()
++      out_tracers = [pe.DynamicJaxprTracer(trace, a, source_info) 
++                     for a in converted_out_avals]
++      invars = [trace.getvar(t) for t in args]
++      outvars = [trace.makevar(t) for t in out_tracers]
++      effects = closed_jaxpr.effects
++      eqn = pe.new_jaxpr_eqn(invars, outvars, pjit_p, params, effects, source_info)
++      trace.frame.add_eqn(eqn)
++      return out_tracers
++    else:
++      return trace.default_process_primitive(pjit_p, args, params)
+ pe.custom_staging_rules[pjit_p] = pjit_staging_rule
+ 
+ def _pjit_typecheck(ctx_factory, *in_atoms, jaxpr, **params):
+diff --git a/jax/interpreters/partial_eval.py b/jax/interpreters/partial_eval.py
+index b6d4492..260e67a 100644
+--- a/jax/interpreters/partial_eval.py
++++ b/jax/interpreters/partial_eval.py
+@@ -1697,10 +1697,12 @@ def _inline_literals(jaxpr, constvals):
+           for v in it.chain([invar], vars_in_shape(invar.aval))}
+   used |= {v for outvar in jaxpr.outvars
+            for v in it.chain([outvar], vars_in_shape(outvar.aval))}
++  # Process invars first, as they may include shape variables that are
++  # referenced in the shapes of constvars
++  new_invars = [var(v) for v in jaxpr.invars]
+   new_constvars = [var(v) for v in jaxpr.constvars if v in used and not lit(v)]
+   new_constvals = [c for v, c in zip(jaxpr.constvars, constvals)
+                    if v in used and not lit(v)]
+-  new_invars = [var(v) for v in jaxpr.invars]
+   new_eqns = []
+   for eqn in jaxpr.eqns:
+     invars = [lit(v) or var(v) for v in eqn.invars]
+@@ -1732,6 +1734,9 @@ class DynamicJaxprTrace(core.Trace):
+     tracer = self.frame.constid_to_tracer.get(id(c))
+     if tracer is None:
+       aval = raise_to_shaped(get_aval(c), weak_type=dtypes.is_weakly_typed(c))
++      # When lifting consts from an outer trace, the value could have tracers
++      # (representing axis size variables) in its shape. We must lift those too!
++      aval = self._lift_tracers_in_aval(aval)
+       tracer = self._new_const(aval, c)
+     return tracer
+ 

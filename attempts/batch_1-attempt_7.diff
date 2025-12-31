@@ -1,0 +1,86 @@
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..bdea080 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -209,6 +209,13 @@ def _python_pjit(fun: Callable, infer_params_fn):
+   def wrapped(*args, **kwargs):
+     if config.jax_disable_jit:
+       return fun(*args, **kwargs)
++    # When we're in a tracing context, just call the function directly to allow
++    # the outer trace to handle it. This is necessary for dynamic shapes support.
++    # Check for tracer arguments OR if we're currently in a trace context.
++    args_flat, _ = tree_flatten((args, kwargs))
++    if (any(isinstance(a, core.Tracer) for a in args_flat) or
++        not core.trace_state_clean()):
++      return fun(*args, **kwargs)
+     return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+ 
+   def _python_pjit_evict_fn():
+@@ -242,6 +249,13 @@ def _cpp_pjit(fun: Callable, infer_params_fn, static_argnums, static_argnames,
+ 
+   @api_boundary
+   def cache_miss(*args, **kwargs):
++    # When we're in a tracing context, just call the function directly to allow
++    # the outer trace to handle it. This is necessary for dynamic shapes support.
++    # Check for tracer arguments OR if we're currently in a trace context.
++    args_flat_check, _ = tree_flatten((args, kwargs))
++    if (any(isinstance(a, core.Tracer) for a in args_flat_check) or
++        not core.trace_state_clean()):
++      return fun(*args, **kwargs), None
+     outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+         fun, infer_params_fn, *args, **kwargs)
+ 
+@@ -312,9 +326,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+@@ -1342,6 +1353,43 @@ def pjit_staging_rule(trace, *args, **params):
+     jaxpr = params['jaxpr']
+     return core.eval_jaxpr(jaxpr.jaxpr, jaxpr.consts, *args)
+   else:
++    # Handle dynamic shapes: resolve output avals that have shape references
++    jaxpr = params['jaxpr']
++    out_avals = jaxpr.out_avals
++    
++    # Check if any output avals have dynamic shapes that need resolution
++    resolved_out_avals = []
++    for aval in out_avals:
++      if isinstance(aval, core.DShapedArray):
++        # Map shape variables back to input tracers or literals
++        new_shape = []
++        for d in aval.shape:
++          if isinstance(d, core.Var):
++            # Find the corresponding input tracer/value
++            # The var should correspond to an input position in the jaxpr
++            try:
++              idx = jaxpr.jaxpr.invars.index(d)
++              if idx < len(args):
++                new_shape.append(core.get_referent(args[idx]))
++              else:
++                new_shape.append(d)
++            except ValueError:
++              new_shape.append(d)
++          else:
++            new_shape.append(d)
++        resolved_aval = aval.update(shape=tuple(new_shape))
++        resolved_out_avals.append(resolved_aval)
++      else:
++        resolved_out_avals.append(aval)
++    
++    # Create a modified params with resolved output avals if needed
++    if resolved_out_avals != list(out_avals):
++      # Update the jaxpr with resolved output avals
++      new_jaxpr = jaxpr.replace(jaxpr=jaxpr.jaxpr.replace(
++          outvars=[core.Var(i, '', a) if not isinstance(v, core.Literal) else v
++                   for i, (v, a) in enumerate(zip(jaxpr.jaxpr.outvars, resolved_out_avals))]))
++      params = dict(params, jaxpr=new_jaxpr)
++    
+     return trace.default_process_primitive(pjit_p, args, params)
+ pe.custom_staging_rules[pjit_p] = pjit_staging_rule
+ 

@@ -1,0 +1,134 @@
+diff --git a/jax/_src/core.py b/jax/_src/core.py
+index 61d5fcd..408fba3 100644
+--- a/jax/_src/core.py
++++ b/jax/_src/core.py
+@@ -1677,7 +1677,15 @@ class DShapedArray(UnshapedArray):
+             and self.weak_type == other.weak_type)
+ 
+   def __hash__(self):
+-    return hash((self.shape, self.dtype, self.weak_type))
++    # Shape can contain Tracers when using dynamic shapes. Tracers are not
++    # hashable via their value (their __eq__ returns a tracer, not bool), so we
++    # use id() for any Tracer elements to make the shape tuple hashable.
++    def _hashable_dim(d):
++      if isinstance(d, Tracer):
++        return id(d)
++      return d
++    hashable_shape = tuple(_hashable_dim(d) for d in self.shape)
++    return hash((hashable_shape, self.dtype, self.weak_type))
+ 
+   def join(self, other):
+     if (symbolic_equal_shape(self.shape, other.shape) and
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..ee80592 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -312,9 +312,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+@@ -1342,7 +1339,35 @@ def pjit_staging_rule(trace, *args, **params):
+     jaxpr = params['jaxpr']
+     return core.eval_jaxpr(jaxpr.jaxpr, jaxpr.consts, *args)
+   else:
+-    return trace.default_process_primitive(pjit_p, args, params)
++    # For dynamic shapes, we need custom handling to substitute InDBIdx/OutDBIdx
++    # in output shapes with the corresponding input tracers.
++    avals = [t.aval for t in args]
++    out_avals, effects = pjit_p.abstract_eval(*avals, **params)
++    out_avals = list(out_avals)
++    source_info = source_info_util.current()
++    
++    # Substitute InDBIdx/OutDBIdx with actual tracers
++    out_tracers = []
++    for aval in out_avals:
++      if isinstance(aval, core.DShapedArray):
++        new_shape = []
++        for d in aval.shape:
++          if isinstance(d, core.InDBIdx):
++            # Reference to input position
++            new_shape.append(args[d.val])
++          elif isinstance(d, core.OutDBIdx):
++            # Reference to output position (already computed output tracer)
++            new_shape.append(out_tracers[d.val])
++          else:
++            new_shape.append(d)
++        aval = aval.update(shape=tuple(new_shape))
++      out_tracers.append(pe.DynamicJaxprTracer(trace, aval, source_info))
++    
++    invars = [trace.getvar(t) for t in args]
++    outvars = [trace.makevar(t) for t in out_tracers]
++    eqn = pe.new_jaxpr_eqn(invars, outvars, pjit_p, params, effects, source_info)
++    trace.frame.add_eqn(eqn)
++    return out_tracers
+ pe.custom_staging_rules[pjit_p] = pjit_staging_rule
+ 
+ def _pjit_typecheck(ctx_factory, *in_atoms, jaxpr, **params):
+@@ -1352,7 +1377,36 @@ core.custom_typechecks[pjit_p] = _pjit_typecheck
+ 
+ 
+ def _pjit_abstract_eval(*args, jaxpr, out_shardings, resource_env, **_):
+-  return jaxpr.out_avals, jaxpr.effects
++  # For dynamic shapes, we need to substitute variables in output avals' shapes
++  # with DeBruijn indices that reference input positions (InDBIdx) or output
++  # positions (OutDBIdx). This allows the tracing machinery to properly connect
++  # output shapes to input tracers.
++  call_jaxpr = jaxpr.jaxpr
++  
++  # Build mapping from jaxpr invars to InDBIdx
++  in_map = {v: core.InDBIdx(i) for i, v in enumerate(call_jaxpr.invars)}
++  # Build mapping from jaxpr outvars to OutDBIdx (for outputs that are vars)
++  out_map = {x: core.OutDBIdx(i) for i, x in enumerate(call_jaxpr.outvars)
++             if isinstance(x, core.Var)}
++  
++  def substitute_aval(aval):
++    if isinstance(aval, core.DShapedArray):
++      new_shape = []
++      for d in aval.shape:
++        if isinstance(d, core.Var):
++          if d in in_map:
++            new_shape.append(in_map[d])
++          elif d in out_map:
++            new_shape.append(out_map[d])
++          else:
++            new_shape.append(d)
++        else:
++          new_shape.append(d)
++      return aval.update(shape=tuple(new_shape))
++    return aval
++  
++  out_avals = [substitute_aval(a) for a in jaxpr.out_avals]
++  return out_avals, jaxpr.effects
+ pjit_p.def_effectful_abstract_eval(_pjit_abstract_eval)
+ 
+ 
+diff --git a/jax/interpreters/partial_eval.py b/jax/interpreters/partial_eval.py
+index b6d4492..8e96311 100644
+--- a/jax/interpreters/partial_eval.py
++++ b/jax/interpreters/partial_eval.py
+@@ -1721,6 +1721,10 @@ class DynamicJaxprTrace(core.Trace):
+     return self.main.jaxpr_stack[-1]  # pytype: disable=attribute-error
+ 
+   def new_arg(self, aval):
++    # When creating args with dynamic shapes, the aval may contain tracers from
++    # an outer trace. We need to lift those tracers first so they're properly
++    # registered in this trace's tracer_to_var mapping.
++    aval = self._lift_tracers_in_aval(aval)
+     tracer = DynamicJaxprTracer(self, aval, source_info_util.current())
+     self.frame.tracers.append(tracer)
+     self.frame.tracer_to_var[id(tracer)] = var = self.frame.newvar(aval)
+@@ -1738,6 +1742,8 @@ class DynamicJaxprTrace(core.Trace):
+   pure = lift = new_const
+ 
+   def _new_const(self, aval, c):
++    # Lift tracers in the aval's shape if needed
++    aval = self._lift_tracers_in_aval(aval)
+     tracer = DynamicJaxprTracer(self, aval, source_info_util.current())
+     self.frame.tracers.append(tracer)
+     self.frame.tracer_to_var[id(tracer)] = var = self.frame.newvar(aval)

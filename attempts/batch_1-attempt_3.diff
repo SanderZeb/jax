@@ -1,0 +1,395 @@
+diff --git a/jax/_src/api.py b/jax/_src/api.py
+index 6ea645c..7ad1828 100644
+--- a/jax/_src/api.py
++++ b/jax/_src/api.py
+@@ -308,7 +308,7 @@ def jit(
+         out_shardings=out_shardings, static_argnums=static_argnums,
+         static_argnames=static_argnames, donate_argnums=donate_argnums,
+         device=device, backend=backend, keep_unused=keep_unused,
+-        inline=inline, resource_env=None)
++        inline=inline, resource_env=None, abstracted_axes=abstracted_axes)
+     return pjit.common_infer_params(pjit_info_args, *args, **kwargs)
+ 
+   has_explicit_sharding = pjit._pjit_explicit_sharding(
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..834000b 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -60,7 +60,8 @@ from jax._src.lib.mlir import ir
+ from jax._src.lib.mlir.dialects import func as func_dialect
+ from jax._src.lib import xla_client as xc
+ from jax._src.traceback_util import api_boundary
+-from jax._src.tree_util import prefix_errors, generate_key_paths
++from jax._src.tree_util import (
++    prefix_errors, generate_key_paths, broadcast_prefix, all_leaves)
+ from jax._src.util import (
+     HashableFunction, safe_map, safe_zip, wraps,
+     distributed_debug_log, split_list, tuple_insert, weakref_lru_cache,
+@@ -68,6 +69,46 @@ from jax._src.util import (
+ 
+ traceback_util.register_exclusion(__file__)
+ 
++def _flat_axes_specs(abstracted_axes, *args, **kwargs
++                     ) -> List[pe.AbstractedAxesSpec]:
++  if kwargs: raise NotImplementedError
++  def ax_leaf(l):
++    return (isinstance(l, dict) and all_leaves(l.values()) or
++            isinstance(l, tuple) and all_leaves(l, lambda x: x is None))
++  return broadcast_prefix(abstracted_axes, args, ax_leaf)
++
++
++def _extract_implicit_sizes(axes_specs, args_flat):
++  """Extract concrete size values for implicit shape variable inputs.
++  
++  When abstracted_axes is used, certain axis dimensions become implicit inputs.
++  This function extracts the concrete integer values for those dimensions.
++  Returns a list of size values in the same order as pe.infer_lambda_input_type.
++  """
++  from jax._src.core import get_aval, Tracer
++  
++  # Mirror the logic in pe._collect_implicit to get the same order
++  seen_names = set()
++  implicit_sizes = []
++  explicit_tracers = {}
++  
++  # First pass: collect implicit sizes (non-tracer dimensions)
++  for explicit_idx, (x, spec) in enumerate(zip(args_flat, axes_specs)):
++    aval = get_aval(x)
++    if not hasattr(aval, 'shape'):
++      continue
++    spec_dict = spec if isinstance(spec, dict) else {i: n for i, n in enumerate(spec) if n is not None}
++    for axis_idx, name in spec_dict.items():
++      dim_val = aval.shape[axis_idx]
++      if name not in seen_names and not isinstance(dim_val, Tracer) and id(dim_val) not in explicit_tracers:
++        seen_names.add(name)
++        implicit_sizes.append(dim_val)
++    if isinstance(x, Tracer):
++      explicit_tracers.setdefault(id(x), explicit_idx)
++  
++  return implicit_sizes
++
++
+ class _FromGdaSingleton:
+   pass
+ FROM_GDA = _FromGdaSingleton()
+@@ -202,13 +243,101 @@ def _python_pjit_helper(fun, infer_params_fn, *args, **kwargs):
+   return outs, out_flat, out_tree, args_flat
+ 
+ 
+-def _python_pjit(fun: Callable, infer_params_fn):
++def _python_pjit_staged(fun, infer_params_fn, abstracted_axes, *args, **kwargs):
++  """Handle jit with abstracted_axes when called inside a tracing context.
++  
++  When a jitted function with abstracted_axes is called with tracer arguments
++  (e.g., inside make_jaxpr), we need to:
++  1. Create a jaxpr with dynamic shapes for the inner function
++  2. Extract size values from input shapes
++  3. Emit a pjit primitive binding
++  """
++  # Flatten args
++  args_flat, in_tree = tree_flatten(args)
++  
++  # Get the axes specs
++  axes_specs = _flat_axes_specs(abstracted_axes, *args, **{})
++  
++  # Infer the input type with dynamic shapes
++  in_type = pe.infer_lambda_input_type(axes_specs, args_flat)
++  in_avals, keep_inputs = util.unzip2(in_type)
++  
++  # Extract the concrete (or tracer) size values for implicit inputs
++  implicit_inputs = []
++  seen_names = set()
++  for x, spec in zip(args_flat, axes_specs):
++    aval = core.get_aval(x)
++    if not hasattr(aval, 'shape'):
++      continue
++    spec_dict = spec if isinstance(spec, dict) else {i: n for i, n in enumerate(spec) if n is not None}
++    for axis_idx, name in spec_dict.items():
++      if name not in seen_names:
++        seen_names.add(name)
++        # Get the dimension value - could be an int or a tracer
++        if isinstance(x, core.Tracer):
++          dim_val = x.aval.shape[axis_idx]
++        else:
++          dim_val = aval.shape[axis_idx]
++        implicit_inputs.append(dim_val)
++  
++  # Create the inner jaxpr with dynamic shapes
++  f = lu.wrap_init(fun)
++  flat_fun, out_tree_thunk = flatten_fun_nokwargs(f, in_tree)
++  flat_fun = lu.annotate(flat_fun, in_type)
++  
++  # Trace the function to get the jaxpr
++  dbg = debug_info('jit', fun, args, {}, (), ())
++  pe_debug = dbg and pe.debug_info_final(flat_fun, dbg.traced_for)
++  jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(flat_fun, debug_info=pe_debug)
++  
++  out_avals, _ = util.unzip2(out_type)
++  
++  # Create closed jaxpr
++  if any(isinstance(c, core.Tracer) for c in consts):
++    closed_jaxpr = pe.close_jaxpr(pe.convert_constvars_jaxpr(jaxpr))
++    final_consts = consts
++  else:
++    closed_jaxpr = core.ClosedJaxpr(jaxpr, consts)
++    final_consts = []
++  
++  # Create shardings (all unspecified for now)
++  num_inputs = len(implicit_inputs) + len(final_consts) + len(args_flat)
++  in_shardings = (_UNSPECIFIED,) * num_inputs
++  out_shardings = (_UNSPECIFIED,) * len(out_avals)
++  donated_invars = (False,) * num_inputs
++  
++  params = dict(
++      jaxpr=closed_jaxpr,
++      in_shardings=in_shardings,
++      out_shardings=out_shardings,
++      resource_env=None,
++      donated_invars=donated_invars,
++      name=getattr(fun, '__name__', '<unnamed function>'),
++      keep_unused=True,
++      inline=False,
++  )
++  
++  # Bind the primitive
++  all_inputs = implicit_inputs + list(final_consts) + list(args_flat)
++  out_flat = pjit_p.bind(*all_inputs, **params)
++  
++  return tree_unflatten(out_tree_thunk(), out_flat)
++
++
++def _python_pjit(fun: Callable, infer_params_fn, abstracted_axes=None):
+ 
+   @wraps(fun)
+   @api_boundary
+   def wrapped(*args, **kwargs):
+     if config.jax_disable_jit:
+       return fun(*args, **kwargs)
++    # Check if we're being called inside a tracing context (args contain tracers)
++    # In that case, we need special handling for abstracted_axes
++    args_flat_check, _ = tree_flatten(args)
++    if abstracted_axes is not None and any(isinstance(a, core.Tracer) for a in args_flat_check):
++      # We're inside a tracing context with dynamic shapes
++      # Need to emit a pjit primitive instead of re-tracing
++      return _python_pjit_staged(fun, infer_params_fn, abstracted_axes, *args, **kwargs)
+     return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
+ 
+   def _python_pjit_evict_fn():
+@@ -312,9 +441,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+@@ -362,7 +488,7 @@ def post_infer_params(fun, infer_params_fn, static_argnums, static_argnames,
+     wrapped = _cpp_pjit(fun, infer_params_fn, static_argnums, static_argnames,
+                         donate_argnums, pjit_has_explicit_sharding)
+   else:
+-    wrapped = _python_pjit(fun, infer_params_fn)
++    wrapped = _python_pjit(fun, infer_params_fn, abstracted_axes)
+ 
+   @api_boundary
+   def lower(*args, _experimental_lowering_platform: Optional[str] = None,
+@@ -414,12 +540,13 @@ class PjitInfo(NamedTuple):
+   keep_unused: bool
+   inline: bool
+   resource_env: Any
++  abstracted_axes: Optional[Any] = None
+ 
+ 
+ def common_infer_params(pjit_info_args, *args, **kwargs):
+   (fun, user_in_shardings, user_out_shardings, static_argnums, static_argnames,
+    donate_argnums, device, backend, keep_unused, inline,
+-   resource_env) = pjit_info_args
++   resource_env, abstracted_axes) = pjit_info_args
+ 
+   if kwargs and not _is_unspecified(user_in_shardings):
+     raise ValueError(
+@@ -475,25 +602,48 @@ def common_infer_params(pjit_info_args, *args, **kwargs):
+ 
+   del user_in_shardings, user_out_shardings
+ 
+-  global_in_avals = tuple(shaped_abstractify(a) for a in args_flat)
++  implicit_inputs = []
++  if abstracted_axes is None:
++    global_in_avals = tuple(shaped_abstractify(a) for a in args_flat)
++    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
++        flat_fun, hashable_pytree(out_shardings), global_in_avals, dbg,
++        HashableFunction(out_tree, closure=()),
++        HashableFunction(res_paths, closure=()))
++  else:
++    axes_specs = _flat_axes_specs(abstracted_axes, *dyn_args, **dict(dyn_kwargs) if dyn_kwargs else {})
++    in_type = pe.infer_lambda_input_type(axes_specs, args_flat)
++    in_avals, keep_inputs = util.unzip2(in_type)
++    global_in_avals = tuple(a for a, keep in zip(in_avals, keep_inputs) if keep)
++    # Extract the concrete size values for implicit inputs (shape variables)
++    # The implicit inputs come before the explicit inputs in in_type
++    for (aval, keep), arg in zip(in_type, args_flat):
++      if not keep:
++        # This is an implicit shape variable - extract the concrete value
++        # The shape variable corresponds to a dimension of one of the arrays
++        # We need to find which dimension it is
++        pass
++    # Collect implicit size values from the input shapes
++    implicit_inputs = _extract_implicit_sizes(axes_specs, args_flat)
++    jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr_dynamic(
++        flat_fun, hashable_pytree(out_shardings), in_type, dbg,
++        HashableFunction(out_tree, closure=()),
++        HashableFunction(res_paths, closure=()))
+ 
+   canonicalized_in_shardings_flat = _process_in_axis_resources(
+       hashable_pytree(in_shardings), global_in_avals, in_tree, resource_env)
+ 
+-  jaxpr, consts, canonicalized_out_shardings_flat = _pjit_jaxpr(
+-      flat_fun, hashable_pytree(out_shardings), global_in_avals, dbg,
+-      HashableFunction(out_tree, closure=()),
+-      HashableFunction(res_paths, closure=()))
+-
+   if any(_is_from_gda(i) for i in canonicalized_in_shardings_flat):
+     canonicalized_in_shardings_flat = _maybe_replace_from_gda_with_pspec(
+         canonicalized_in_shardings_flat, args_flat)
+ 
+   assert len(args_flat) == len(canonicalized_in_shardings_flat)
+ 
++  # Add unspecified shardings for implicit inputs (shape variables)
+   canonicalized_in_shardings_flat = (
+-      _UNSPECIFIED,) * len(consts) + canonicalized_in_shardings_flat
+-  donated_invars = (False,) * len(consts) + donated_invars
++      (_UNSPECIFIED,) * len(implicit_inputs) + 
++      (_UNSPECIFIED,) * len(consts) + 
++      canonicalized_in_shardings_flat)
++  donated_invars = (False,) * len(implicit_inputs) + (False,) * len(consts) + donated_invars
+ 
+   # in_shardings and out_shardings here are all GSPMDSharding.
+   params = dict(
+@@ -506,7 +656,7 @@ def common_infer_params(pjit_info_args, *args, **kwargs):
+       keep_unused=keep_unused,
+       inline=inline,
+   )
+-  return (consts + args_flat, global_in_avals, params, in_tree, out_tree(),
++  return (implicit_inputs + consts + args_flat, global_in_avals, params, in_tree, out_tree(),
+           donate_argnums)
+ 
+ 
+@@ -683,7 +833,7 @@ def pjit(
+           out_shardings=out_shardings, static_argnums=static_argnums,
+           static_argnames=static_argnames, donate_argnums=donate_argnums,
+           device=device, backend=backend, keep_unused=keep_unused,
+-          inline=inline, resource_env=resource_env)
++          inline=inline, resource_env=resource_env, abstracted_axes=abstracted_axes)
+     return common_infer_params(pjit_info_args, *args, **kwargs)
+ 
+   has_explicit_sharding = _pjit_explicit_sharding(
+@@ -878,6 +1028,41 @@ def _pjit_jaxpr(fun, out_shardings_thunk, global_in_avals, debug_info, out_tree,
+   return jaxpr, final_consts, canonicalized_out_shardings_flat
+ 
+ 
++def _pjit_jaxpr_dynamic(fun, out_shardings_thunk, in_type, debug_info, out_tree,
++                        result_paths):
++  # Create jaxpr with dynamic shapes using the annotated input type
++  in_avals, keep_inputs = util.unzip2(in_type)
++  fun = lu.annotate(fun, in_type)
++  with dispatch.log_elapsed_time(f"Finished tracing + transforming {fun.__name__} "
++                                  "for pjit in {elapsed_time} sec",
++                                  event=dispatch.JAXPR_TRACE_EVENT):
++    pe_debug = debug_info and pe.debug_info_final(fun, debug_info.traced_for)
++    jaxpr, out_type, consts = pe.trace_to_jaxpr_dynamic2(fun, debug_info=pe_debug)
++
++  # For dynamic shapes, we need to adjust debug info to account for implicit
++  # shape variable inputs that are prepended to the invars
++  if debug_info is not None:
++    num_implicit = sum(1 for keep in keep_inputs if not keep)
++    # Prepend synthetic names for shape variables
++    if num_implicit > 0 and debug_info.arg_names is not None:
++      new_arg_names = tuple(f'_size{i}' for i in range(num_implicit)) + debug_info.arg_names
++      debug_info = debug_info._replace(arg_names=new_arg_names)
++  jaxpr = jaxpr_debug_info(jaxpr, debug_info, result_paths())
++
++  global_out_avals, _ = util.unzip2(out_type)
++
++  if any(isinstance(c, core.Tracer) for c in consts):
++    closed_jaxpr = pe.close_jaxpr(pe.convert_constvars_jaxpr(jaxpr))
++    final_consts = consts
++  else:
++    closed_jaxpr = core.ClosedJaxpr(jaxpr, consts)
++    final_consts = []
++
++  canonicalized_out_shardings_flat = _check_and_canonicalize_out_shardings(
++      out_shardings_thunk, out_tree, tuple(global_out_avals))
++  return closed_jaxpr, final_consts, canonicalized_out_shardings_flat
++
++
+ def pjit_check_aval_sharding(
+     shardings, flat_avals, what_aval: str, allow_uneven_sharding: bool):
+   for aval, s in zip(flat_avals, shardings):
+@@ -1342,7 +1527,65 @@ def pjit_staging_rule(trace, *args, **params):
+     jaxpr = params['jaxpr']
+     return core.eval_jaxpr(jaxpr.jaxpr, jaxpr.consts, *args)
+   else:
+-    return trace.default_process_primitive(pjit_p, args, params)
++    # Handle dynamic shapes: map output shape variables back to input args
++    closed_jaxpr = params['jaxpr']
++    out_avals = closed_jaxpr.out_avals
++    
++    # Check if any output avals have dynamic shapes that need remapping
++    has_dynamic_out = any(
++        isinstance(aval, core.DShapedArray) and 
++        any(isinstance(d, core.Var) for d in aval.shape)
++        for aval in out_avals
++    )
++    
++    if has_dynamic_out:
++      # Remap dynamic shape references to outer context
++      # The inner jaxpr's invars correspond to args, with consts prepended
++      inner_jaxpr = closed_jaxpr.jaxpr
++      consts = closed_jaxpr.consts
++      const_tracers = [trace.instantiate_const(c) for c in consts]
++      all_in_tracers = list(const_tracers) + list(args)
++      
++      # Build mapping from inner invar to outer tracer/value
++      invar_to_outer = {}
++      for inner_var, outer_val in zip(inner_jaxpr.invars, all_in_tracers):
++        invar_to_outer[inner_var] = outer_val
++      
++      # Remap output avals
++      remapped_out_avals = []
++      for aval in out_avals:
++        if isinstance(aval, core.DShapedArray):
++          new_shape = []
++          for d in aval.shape:
++            if isinstance(d, core.Var) and d in invar_to_outer:
++              outer_val = invar_to_outer[d]
++              if isinstance(outer_val, core.Tracer):
++                # Get the value from the tracer's aval if it's a scalar
++                if hasattr(outer_val.aval, 'shape') and outer_val.aval.shape == ():
++                  new_shape.append(outer_val)
++                else:
++                  new_shape.append(d)  # Keep as is
++              else:
++                new_shape.append(outer_val)  # Concrete value
++            elif isinstance(d, int):
++              new_shape.append(d)
++            else:
++              new_shape.append(d)  # Keep as is
++          aval = aval.update(shape=tuple(new_shape))
++        remapped_out_avals.append(aval)
++      
++      # Create output tracers with remapped avals
++      source_info = source_info_util.current()
++      out_tracers = [pe.DynamicJaxprTracer(trace, a, source_info) for a in remapped_out_avals]
++      invars = list(map(trace.getvar, args))
++      constvars = list(map(trace.getvar, const_tracers))
++      outvars = list(map(trace.makevar, out_tracers))
++      eqn = pe.new_jaxpr_eqn([*constvars, *invars], outvars, pjit_p, params, 
++                              closed_jaxpr.effects, source_info)
++      trace.frame.add_eqn(eqn)
++      return out_tracers
++    else:
++      return trace.default_process_primitive(pjit_p, args, params)
+ pe.custom_staging_rules[pjit_p] = pjit_staging_rule
+ 
+ def _pjit_typecheck(ctx_factory, *in_atoms, jaxpr, **params):

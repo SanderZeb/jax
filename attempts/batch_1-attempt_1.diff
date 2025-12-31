@@ -1,0 +1,294 @@
+diff --git a/jax/_src/api.py b/jax/_src/api.py
+index 6ea645c..e162a7f 100644
+--- a/jax/_src/api.py
++++ b/jax/_src/api.py
+@@ -315,7 +315,7 @@ def jit(
+       in_shardings, out_shardings, device, backend)
+   return pjit.post_infer_params(fun, infer_params, static_argnums,
+                                 static_argnames, donate_argnums,
+-                                abstracted_axes, has_explicit_sharding)
++                                abstracted_axes, has_explicit_sharding, inline)
+ 
+ 
+ @contextmanager
+diff --git a/jax/_src/pjit.py b/jax/_src/pjit.py
+index 490de58..72e41e3 100644
+--- a/jax/_src/pjit.py
++++ b/jax/_src/pjit.py
+@@ -183,7 +183,26 @@ def _device_assignment_mismatch_error(fun_name, fails, args_flat, api_name,
+   return msg
+ 
+ 
+-def _python_pjit_helper(fun, infer_params_fn, *args, **kwargs):
++def _python_pjit_helper(fun, infer_params_fn, abstracted_axes, inline, *args, **kwargs):
++  # Check if we're inside a DynamicJaxprTrace context (e.g., during make_jaxpr staging)
++  # with dynamic shapes. If so, we need to handle tracing differently.
++  current_main = core.thread_local_state.trace_state.trace_stack.dynamic
++  # Get the actual top trace to check if there's a higher-level trace (like JVP) active
++  top_trace = core.thread_local_state.trace_state.trace_stack.stack[-1] if core.thread_local_state.trace_state.trace_stack.stack else None
++  
++  # Only do staging if DynamicJaxprTrace is the active trace (not overridden by JVP etc)
++  in_staging = (current_main.level > 0 and
++                current_main.trace_type is pe.DynamicJaxprTrace and
++                (top_trace is None or top_trace.level == current_main.level))
++
++  if in_staging:
++    # We're being traced with dynamic shapes.
++    # If inline=True, just call the function directly to let operations trace.
++    # Otherwise, emit a pjit equation.
++    if inline:
++      return fun(*args, **kwargs), None, None, None
++    return _python_pjit_helper_staging(fun, current_main, abstracted_axes, *args, **kwargs)
++
+   args_flat, _, params, in_tree, out_tree, _ = infer_params_fn(
+       *args, **kwargs)
+   for arg in args_flat:
+@@ -202,14 +221,98 @@ def _python_pjit_helper(fun, infer_params_fn, *args, **kwargs):
+   return outs, out_flat, out_tree, args_flat
+ 
+ 
+-def _python_pjit(fun: Callable, infer_params_fn):
++def _python_pjit_helper_staging(fun, main, abstracted_axes, *args, **kwargs):
++  """Handle pjit when being traced in a DynamicJaxprTrace context."""
++  from jax._src.api_util import flatten_fun_nokwargs
++  from jax._src.api import _flat_axes_specs
++  from jax.interpreters.partial_eval import (
++      DynamicJaxprTrace, DynamicJaxprTracer, trace_to_subjaxpr_dynamic2,
++      convert_constvars_jaxpr, DShapedArray, InDBIdx, OutDBIdx, debug_info_final,
++      _extract_implicit_args, infer_lambda_input_type
++  )
++
++  # Flatten args
++  args_flat, in_tree = tree_flatten(args)
++  f = lu.wrap_init(fun)
++  flat_fun, out_tree_thunk = flatten_fun_nokwargs(f, in_tree)
++
++  # Get current trace
++  trace = main.with_cur_sublevel()
++
++  # Create explicit input tracers
++  explicit_tracers = [trace.full_raise(x) for x in args_flat]
++
++  # Infer input type from the explicit tracers. This handles DShapedArray properly
++  # by converting tracer shapes to DBIdx references.
++  # If abstracted_axes is provided, use it to create abstracted input types.
++  if abstracted_axes is not None:
++    axes_specs = _flat_axes_specs(abstracted_axes, *args, **kwargs)
++    in_type = infer_lambda_input_type(axes_specs, args_flat)
++  else:
++    in_type = infer_lambda_input_type(None, args_flat)
++  flat_fun = lu.annotate(flat_fun, in_type)
++
++  # Extract implicit tracers (shape variables from DShapedArrays)
++  implicit_tracers = _extract_implicit_args(trace, in_type, explicit_tracers)
++  in_tracers = [*implicit_tracers, *explicit_tracers]
++
++  # Trace the function within the current trace context
++  with core.new_sublevel():
++    dbg = debug_info_final(flat_fun, 'pjit')
++    jaxpr, out_type, consts = trace_to_subjaxpr_dynamic2(flat_fun, main, debug_info=dbg)
++
++  # Create output tracers with proper shape handling
++  source_info = source_info_util.current()
++  out_tracers = []
++  for aval, _ in out_type:
++    if type(aval) is DShapedArray:
++      shape = [[*consts, *in_tracers][d.val] if type(d) is InDBIdx else
++              out_tracers[d.val] if type(d) is OutDBIdx else
++              d for d in aval.shape]
++      aval = aval.update(shape=tuple(core.get_referent(d) for d in shape))
++    out_tracers.append(DynamicJaxprTracer(trace, aval, source_info))
++
++  # Build the pjit equation
++  invars = list(map(trace.getvar, in_tracers))
++  constvars = list(map(trace.getvar, map(trace.instantiate_const, consts)))
++  outvars = list(map(trace.makevar, out_tracers))
++
++  # Convert consts to jaxpr inputs
++  closed_jaxpr = core.ClosedJaxpr(convert_constvars_jaxpr(jaxpr), ())
++
++  # Build params
++  num_inputs = len(constvars) + len(invars)
++  params = dict(
++      jaxpr=closed_jaxpr,
++      in_shardings=(_UNSPECIFIED,) * num_inputs,
++      out_shardings=(_UNSPECIFIED,) * len(outvars),
++      resource_env=None,
++      donated_invars=(False,) * num_inputs,
++      name=getattr(fun, '__name__', '<unnamed function>'),
++      keep_unused=False,
++      inline=False,
++  )
++
++  # Add the equation to the frame
++  eqn = core.new_jaxpr_eqn(
++      [*constvars, *invars], outvars, pjit_p, params,
++      closed_jaxpr.effects, source_info)
++  trace.frame.add_eqn(eqn)
++
++  # Return output tracers (only kept ones)
++  kept_outs = [t for t, (_, keep) in zip(out_tracers, out_type) if keep]
++  outs = tree_unflatten(out_tree_thunk(), kept_outs)
++  return outs, kept_outs, out_tree_thunk(), args_flat
++
++
++def _python_pjit(fun: Callable, infer_params_fn, abstracted_axes=None, inline=False):
+ 
+   @wraps(fun)
+   @api_boundary
+   def wrapped(*args, **kwargs):
+     if config.jax_disable_jit:
+       return fun(*args, **kwargs)
+-    return _python_pjit_helper(fun, infer_params_fn, *args, **kwargs)[0]
++    return _python_pjit_helper(fun, infer_params_fn, abstracted_axes, inline, *args, **kwargs)[0]
+ 
+   def _python_pjit_evict_fn():
+     _create_pjit_jaxpr.evict_function(fun)  # type: ignore
+@@ -242,8 +345,10 @@ def _cpp_pjit(fun: Callable, infer_params_fn, static_argnums, static_argnames,
+ 
+   @api_boundary
+   def cache_miss(*args, **kwargs):
++    # abstracted_axes is None for _cpp_pjit (only used when abstracted_axes is None)
++    # inline is False for _cpp_pjit
+     outs, out_flat, out_tree, args_flat = _python_pjit_helper(
+-        fun, infer_params_fn, *args, **kwargs)
++        fun, infer_params_fn, None, False, *args, **kwargs)
+ 
+     executable = _read_most_recent_pjit_call_executable()
+ 
+@@ -312,9 +417,6 @@ def _resolve_axis_resources_and_shardings_arg(
+ def pre_infer_params(fun, in_shardings, out_shardings,
+                      donate_argnums, static_argnums, static_argnames, device,
+                      backend, abstracted_axes):
+-  # TODO(yashkatariya, mattjj): Remove when pjit supports dynamic shapes.
+-  if jax.config.jax_dynamic_shapes:
+-    raise ValueError("Dynamic shapes is not supported with pjit yet.")
+   if abstracted_axes and not jax.config.jax_dynamic_shapes:
+     raise ValueError("abstracted_axes must be used with --jax_dynamic_shapes")
+ 
+@@ -357,12 +459,14 @@ def pre_infer_params(fun, in_shardings, out_shardings,
+ 
+ def post_infer_params(fun, infer_params_fn, static_argnums, static_argnames,
+                       donate_argnums, abstracted_axes,
+-                      pjit_has_explicit_sharding):
+-  if FLAGS.experimental_cpp_pjit and abstracted_axes is None:
++                      pjit_has_explicit_sharding, inline=False):
++  # Use Python pjit path if abstracted_axes is set, or if inline=True (so we can
++  # handle inline properly during staging)
++  if FLAGS.experimental_cpp_pjit and abstracted_axes is None and not inline:
+     wrapped = _cpp_pjit(fun, infer_params_fn, static_argnums, static_argnames,
+                         donate_argnums, pjit_has_explicit_sharding)
+   else:
+-    wrapped = _python_pjit(fun, infer_params_fn)
++    wrapped = _python_pjit(fun, infer_params_fn, abstracted_axes, inline)
+ 
+   @api_boundary
+   def lower(*args, _experimental_lowering_platform: Optional[str] = None,
+@@ -690,7 +794,7 @@ def pjit(
+       in_shardings, out_shardings, device, backend)
+   return post_infer_params(fun, infer_params, static_argnums, static_argnames,
+                            donate_argnums, abstracted_axes,
+-                           has_explicit_sharding)
++                           has_explicit_sharding, inline)
+ 
+ 
+ def hashable_pytree(pytree):
+diff --git a/tests/dynamic_api_test.py b/tests/dynamic_api_test.py
+index 1d55b4e..7f497e8 100644
+--- a/tests/dynamic_api_test.py
++++ b/tests/dynamic_api_test.py
+@@ -37,7 +37,7 @@ FLAGS = config.FLAGS
+ 
+ python_version = (sys.version_info[0], sys.version_info[1])
+ 
+-@unittest.skip("Test does not work with jax.Array")
++# Removed skip - dynamic shapes should now work with jax.Array
+ @jtu.with_config(jax_dynamic_shapes=True, jax_numpy_rank_promotion="allow")
+ class DynamicShapeTest(jtu.JaxTestCase):
+   def test_basic_staging(self):
+@@ -446,8 +446,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+       return jnp.sum(x)
+     jaxpr = jax.make_jaxpr(f)(jnp.ones(3, jnp.dtype('float32')))
+     # { lambda ; a:f32[3]. let
+-    #     b:f32[] = xla_call[
+-    #       call_jaxpr={ lambda ; c:i32[] d:f32[c]. let
++    #     b:f32[] = pjit[
++    #       jaxpr={ lambda ; c:i32[] d:f32[c]. let
+     #           e:f32[] = reduce_sum[axes=(0,)] d
+     #         in (e,) }
+     #       name=f
+@@ -461,7 +461,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     b, = e.outvars
+     self.assertLen(b.aval.shape, 0)
+ 
+-    subjaxpr = e.params['call_jaxpr']
++    # pjit uses 'jaxpr' param (ClosedJaxpr), not 'call_jaxpr'
++    subjaxpr = e.params['jaxpr'].jaxpr
+     c, d = subjaxpr.invars
+     self.assertLen(c.aval.shape, 0)
+     self.assertLen(d.aval.shape, 1)
+@@ -476,8 +477,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     # { lambda ; a:i32[]. let
+     #     b:i32[] = add a a
+     #     c:f32[b] = broadcast_in_dim[broadcast_dimensions=() shape=(None,)] 1.0 b
+-    #     d:f32[] = xla_call[
+-    #       call_jaxpr={ lambda ; e:i32[] f:f32[e]. let
++    #     d:f32[] = pjit[
++    #       jaxpr={ lambda ; e:i32[] f:f32[e]. let
+     #           g:f32[] = reduce_sum[axes=(0,)] f
+     #         in (g,) }
+     #       name=f
+@@ -491,7 +492,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     self.assertIs(b, b_)
+     self.assertIs(c, c_)
+ 
+-    subjaxpr = e3.params['call_jaxpr']
++    # pjit uses 'jaxpr' param (ClosedJaxpr), not 'call_jaxpr'
++    subjaxpr = e3.params['jaxpr'].jaxpr
+     e, f = subjaxpr.invars
+     self.assertLen(e.aval.shape, 0)
+     self.assertLen(f.aval.shape, 1)
+@@ -501,8 +503,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     f = jax.jit(jnp.sum, abstracted_axes=('n',))
+     jaxpr = jax.make_jaxpr(f, abstracted_axes=('n',))(jnp.arange(3.))
+     # { lambda ; a:i32[] b:f32[a]. let
+-    #     c:f32[] = xla_call[
+-    #       call_jaxpr={ lambda ; d:i32[] e:f32[d]. let
++    #     c:f32[] = pjit[
++    #       jaxpr={ lambda ; d:i32[] e:f32[d]. let
+     #           f:f32[] = reduce_sum[axes=(0,)] e
+     #         in (f,) }
+     #       name=sum
+@@ -515,7 +517,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     c, = e.outvars
+     self.assertLen(c.aval.shape, 0)
+ 
+-    subjaxpr = e.params['call_jaxpr']
++    # pjit uses 'jaxpr' param (ClosedJaxpr), not 'call_jaxpr'
++    subjaxpr = e.params['jaxpr'].jaxpr
+     d, e = subjaxpr.invars
+     self.assertLen(d.aval.shape, 0)
+     self.assertLen(e.aval.shape, 1)
+@@ -834,8 +837,8 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     x = t = jnp.arange(3.)
+     outer_jaxpr = jax.make_jaxpr(lambda x, t: jax.jvp(foo, (x,), (t,)))(x, t)
+     # { lambda ; a:f32[3] b:f32[3]. let
+-    #     c:f32[3] d:f32[3] = xla_call[
+-    #       call_jaxpr={ lambda ; e:i32[] f:f32[e] g:f32[e]. let
++    #     c:f32[3] d:f32[3] = pjit[
++    #       jaxpr={ lambda ; e:i32[] f:f32[e] g:f32[e]. let
+     #           h:f32[e] = sin f
+     #           i:f32[e] = cos f
+     #           j:f32[e] = mul g i
+@@ -845,8 +848,9 @@ class DynamicShapeTest(jtu.JaxTestCase):
+     #   in (c, d) }
+     self.assertLen(outer_jaxpr.jaxpr.eqns, 1)
+     eqn, = outer_jaxpr.eqns
+-    self.assertIn('call_jaxpr', eqn.params)
+-    jaxpr = eqn.params['call_jaxpr']
++    # pjit uses 'jaxpr' param (ClosedJaxpr), not 'call_jaxpr'
++    self.assertIn('jaxpr', eqn.params)
++    jaxpr = eqn.params['jaxpr'].jaxpr
+     self.assertLen(jaxpr.invars, 3)
+     e, f, g = jaxpr.invars
+     self.assertEqual(e.aval.shape, ())
